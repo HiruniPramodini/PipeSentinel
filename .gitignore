@@ -1,0 +1,52 @@
+# Local credentials and machine-specific configuration
+.env
+.env.*
+!.env.example
+.aws/
+*.pem
+*.key
+
+# Python environments, build output, and tooling caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+*.egg-info/
+build/
+dist/
+.ipynb_checkpoints/
+
+# Frontend dependencies and generated output; keep dependency lockfiles
+node_modules/
+coverage/
+*.tsbuildinfo
+.vite/
+
+# Generated experiment and service artifacts; version definitions/manifests elsewhere
+/data/
+/artifacts/
+/mlruns/
+/mlartifacts/
+/evaluation/results/
+/experiments/**/outputs/
+/examples/retail-demand/data/
+*.pkl
+*.joblib
+*.onnx
+*.sqlite
+*.sqlite3
+*.db
+*.log
+logs/
+
+# Local editor/OS files; shared editor settings can be proposed separately
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
