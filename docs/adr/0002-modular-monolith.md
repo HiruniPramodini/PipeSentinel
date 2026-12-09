@@ -22,4 +22,6 @@ One backend release simplifies learning, local resource use, and end-to-end chan
 
 ## Revisit conditions
 
+Phase 01B.1 refinement: tenant-aware ownership, versioned contracts and synchronous SQLAlchemy/Psycopg are accepted; see [ADR 0006](0006-synchronous-database-access.md) and [ADR 0007](0007-tenant-aware-architecture.md). Extend ownership for identity, integrations and future notifications/reporting without distributing services prematurely. Leases need owner tokens and stale-completion checks. Versions, schemas and SQL remain unimplemented proposals.
+
 Consider extracting a module or replacing the queue only after measurements show independent scaling, scheduling, isolation, or ownership needs. Preserve contracts and evaluate migration costs before introducing distributed services.

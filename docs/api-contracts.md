@@ -1,0 +1,52 @@
+# REST API and telemetry contracts
+
+Status: versioned REST and telemetry contracts are Accepted architectural direction. All paths, field spelling, response codes and transition rules here are proposed, unimplemented and subject to contract review. Reviewed 2026-12-09.
+
+## Why contracts matter
+
+A contract defines the meaning of inputs, outputs and failures across a boundary. It lets an external pipeline integrate without importing backend code. Industry teams use schemas, compatibility policy and contract tests to evolve clients safely. REST/JSON is suitable for the initial batch producer; a message broker or standards adapter is an alternative only when justified.
+
+Propose `/api/v1` for management and ingestion resources, with a separate telemetry envelope `contract_version`. Route version and event-schema version solve different problems. Generate OpenAPI from reviewed models and test that documented behavior matches execution. A Python SDK wraps the public contract; server validation remains authoritative.
+
+Candidate resources: pipelines/assets, runs/attempts, observations/receipts, checks/findings and incidents. Organization, model, lineage, key-management, export and notification resources follow their release gates. Do not create endpoints merely to fill the roadmap.
+
+## Proposed event envelope
+
+| Field | Meaning and validation |
+|---|---|
+| `contract_version` | Supported envelope version; reject unsupported versions clearly |
+| `source_id`, `event_id` | Stable producer identity and retry identity within authenticated tenant scope |
+| `asset_id`, `run_id`, `attempt_id` | Registered references and explicit retry attempts; verify tenant/source authorization |
+| `event_type` | Typed event such as started, succeeded or failed, with documented payload |
+| `occurred_at` | Timezone-aware occurrence time; normalize to UTC and bound unreasonable values |
+| `payload` | Event-specific schema with limits; no arbitrary unrestricted object |
+
+Server assigns `received_at`, durable receipt ID, schema/integrity metadata and tenant ownership derived from credentials. If a tenant selector is later accepted, verify membership; never trust it independently. Define canonical validated content for conflict comparison so key order/transport whitespace do not create false conflicts. Preserve original provenance within privacy/retention policy.
+
+## Durable acknowledgment and idempotency
+
+Proposed behavior: validate and authorize, then persist observation and work item in one transaction. Return success only after commit. A new accepted observation can return 202 with a receipt: accepted does not mean checks completed. Same tenant/source/event ID plus equivalent validated content returns the original receipt. Changed content under that identity returns 409. If the response is lost after commit, retrying the same ID recovers the original receipt.
+
+No exactly-once-delivery promise. Processing is at least once with idempotent effects. Every check result references observation, method/configuration version and evidence. Replays using a new method version are new evaluations rather than accidental duplicates. Retention must preserve a deduplication record for the supported retry horizon; propose seven days initially. Reject out-of-horizon automatic replay or use an explicit controlled replay workflow. Final retry horizon and deduplication retention require review together.
+
+Proposed error model: stable machine code, safe message, request ID and optional field errors. Use 401 for invalid/missing credentials, 403 for denied actions, consistent non-disclosing 404 behavior for inaccessible objects, 409 for conflicts, 422 for invalid payloads, 413 for excess size, and 429/503 with retry guidance for limits/unavailability. Do not expose stack traces, SQL, secrets or other tenants' IDs. Final status semantics must be fixed by tests before SDK release.
+
+## Ordering, retries and duration
+
+Store observations immutably within retention policy; reconcile derived run state rather than overwriting evidence. Started, succeeded and failed apply to an attempt. A retry has a new attempt ID. A late start cannot regress a terminal attempt to running. Contradictory terminal events should produce an inspectable conflict, not last-write-wins success. Corrections need an explicit authorized mechanism. A successful retry can change aggregate run outcome without deleting earlier failure evidence.
+
+Missing completion is an overdue/unknown observation relative to schedule and grace, not proof of an execution exception. Version freshness configuration, timezone and lateness handling. Compute duration only from compatible timestamps for the same attempt, flag negative/inconsistent intervals, and distinguish producer duration from receipt latency. Cross-host clock accuracy is a limitation.
+
+SDK retries should preserve event ID, use bounded backoff/jitter and timeouts, and honor retry guidance. Do not blindly retry validation, authorization or conflict errors. Document whether producer failure to report blocks the pipeline; initial recommendation is configurable fail-open reporting with a visible local error, not silently swallowed failures.
+
+## Compatibility and limits
+
+Prefer additive compatible changes, explicit unknown-field policy, cursor pagination with stable ordering, and bounded list/filter operations. Do not remove/rename fields or alter meanings within a promised compatible contract. Publish deprecation windows before external adoption; exact support period is unresolved. Contract versions are not the same as product release tags.
+
+Proposed local body cap: 64 KiB per event; baseline benchmark payload: 1 KiB. Batch ingestion is not required for v0.1; if added, define per-item versus whole-request atomicity explicitly. Profiles summarize datasets rather than uploading entire raw tables. Rate limits must be scoped to tenant/key and overall capacity; numbers remain provisional.
+
+## Verification and owner task
+
+Contract tests cover schemas/OpenAPI, credential scope, all failure responses, identical/conflicting retries, tenant collisions, reordered/late events and retry-attempt transitions. Database integration tests prove atomic enqueue and durable receipt recovery.
+
+**LEARN FIRST:** HTTP success, durable acceptance and completed processing are separate states. **DO IT YOURSELF:** when implementation is authorized, specify a small run-event state table and request/response examples, then implement the first contract tests independently. **INTERVIEW READY:** explain how a producer should retry after a timeout without knowing whether commit occurred.

@@ -22,4 +22,6 @@ Bounded inputs simplify replay, debugging, evaluation, and resource planning for
 
 ## Revisit conditions
 
+Phase 01B.1 refinement: batch-first remains the direction through v1.0. v2.0 streaming/scaling requires new workload/latency evidence. Tenant-scoped observations and immediate failure ingestion remain compatible with batch statistical checks.
+
 Reconsider when a concrete pipeline requires lower latency than batch boundaries can provide and that benefit justifies measured complexity/resource costs. Keep ingestion contracts flexible enough to add event-driven checks without claiming streaming support now.

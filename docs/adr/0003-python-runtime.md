@@ -6,11 +6,11 @@ Status: Proposed. Reviewed 2026-12-09. No runtime selection, dependency resoluti
 
 The Python interpreter is the runtime executing application/library code. Package compatibility depends on interpreter version, operating system, binary wheels, and the entire dependency graph. Choosing an interpreter from one library's support list is insufficient.
 
-The owner reports Windows Python 3.13.0 working in CMD. Codex could not resolve `python` or `py`; this is an access/PATH limitation, not proof of a broken installation. Preserve that installation and do not reinstall Python or Docker.
+The owner reports Windows Python 3.13.0 working in CMD. Codex could not resolve `python` or `py`; later assessment found the Python directory on PATH but absolute-path inspection denied. This is an execution-access limitation, not proof of a broken installation. Preserve it; do not reinstall Python/Docker or bypass permissions.
 
 ## Proposed decision and verification
 
-Compare Python 3.12 and 3.13 in Phase 01B. Use isolated project environments or Linux images without changing global Python. Prefer a supported patched runtime whose selected dependencies resolve and whose meaningful smoke checks pass. Do not select a runtime merely because it is older or newer.
+Phase 01B.1 approval makes Python 3.13 the leading candidate and Python 3.12 the fallback for later owner-led evaluation. uv is preferred and PostgreSQL 18 is a candidate; neither approval proves compatibility. Use isolated environments or Linux images without changing global Python. Prefer a supported patched runtime whose selected dependencies resolve and whose meaningful checks pass. No environment, manifest or lock may be created in the documentation-only phase.
 
 Required evidence: exact candidate versions, supported-Python metadata, available wheels, solver result, import checks, FastAPI validation check, SQLAlchemy/PostgreSQL connection and Alembic migration checks when service execution is authorized. Check future ML library constraints separately. Airflow remains an isolated optional environment; it need not share the backend dependency graph.
 

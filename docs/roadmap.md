@@ -4,18 +4,18 @@ Status: planned, reviewed 2026-12-09. No release is implemented. Estimates assum
 
 ## Foundation and early delivery
 
-Phase 01A creates the fourteen approved foundation files and records decisions. Its exit gate is documentation review, consistent status labels, working internal links, and no implementation or environment mutation. Stop after this phase; do not infer authorization for Phase 01B.
+Phase 01A established the fourteen original foundation files. Phase 01B performed read-only assessment. Current Phase 01B.1 authorizes documentation refinements and distinct production-foundation documents/ADRs only. Compatibility execution and implementation are not authorized. Stop after documentation review and wait for approval.
 
-Phase 01B compares Python 3.12/3.13, verifies tool access, reviews dependency metadata, and proposes isolated environment checks. Do not reinstall Python or Docker. Preserve all existing Docker resources. The runtime ADR becomes Accepted only after compatibility evidence and a recorded decision.
+The next proposed phase is an owner-led environment inventory and compatibility exercise: Python 3.13 leads, 3.12 is fallback, uv is preferred, and PostgreSQL 18 is a candidate. Do not reinstall Python/Docker or bypass permissions. Preserve existing Docker resources. Runtime ADR acceptance requires actual verification and a recorded decision. Every significant practical task follows the independent learning policy in [AGENTS.md](../AGENTS.md); the owner attempts implementation before complete solutions are supplied.
 
-**Provisional v0.1 target: approximately one to two weeks from the start of authorized Phase 01B.** This is a stretch target for a narrow working slice, not the entire planned platform. It depends on resolving tool access quickly and avoiding Airflow, ML training, statistical experiments, and broad UI work in v0.1. If access or compatibility blocks progress, revise the estimate transparently.
+**Provisional v0.1 target: approximately one to two weeks of authorized practical work.** This is an aggressive target, not a guaranteed deadline. It depends on access, owner learning time and a narrow scope without Airflow, ML training, experiments or a broad UI. Re-estimate after environment verification; do not skip correctness or independent learning to meet it.
 
 | Step toward v0.1 | Deliverable | Exit evidence |
 |---|---|---|
-| Phase 01B | Runtime/dependency comparison and scoped development environment plan | Verified tool paths, candidate matrix, approved isolated validation results |
-| Persistence and ingestion | Asset/run identity, migrations, event validation and deduplication | Contract and database integration checks |
+| Owner-led compatibility | Runtime/dependency comparison and scoped environment plan | Verified tool access, candidate matrix, approved isolated results |
+| Persistence and ingestion | Tenant/asset/run identity, credentials, migrations, versioned validation and deduplication | Contract, negative authorization and database checks |
 | Durable checks | Worker leases/retries, execution and freshness rules | Restart/replay/late-event fixtures |
-| Operator slice | Minimal run/incident view and acknowledgment/resolution workflow | A01-A04, A11, A15 demonstrated; focused CI and onboarding instructions |
+| Operator slice | Minimal run/incident view and acknowledgment/resolution workflow | A01-A04, A11, A15, A17-A18 demonstrated; focused CI and onboarding |
 
 A synthetic producer script or test fixture can demonstrate v0.1 without Airflow. The future Python SDK should initially wrap only stable ingestion operations. Packaging and rich convenience APIs should not delay the working slice.
 
@@ -23,26 +23,31 @@ A synthetic producer script or test fixture can demonstrate v0.1 without Airflow
 
 | Release | Additional work | Gate | Additional effort estimate |
 |---|---|---|---|
-| v0.1 Pipeline Monitoring | Run events, durable queue, execution/freshness checks, minimal incident workflow | A01-A04, A11, A15 | 1-2 weeks including Phase 01B if feasible |
+| v0.1 Pipeline Monitoring | Tenant-aware registration, scoped ingestion, retries/duration/freshness, durable queue, minimal incident workflow | A01-A04, A11, A15, A17-A18 | Provisional 1-2 weeks if feasible |
 | v0.2 Data Reliability | Pandas/Pandera adapter, profiles, schema policies, quality checks, data failure fixtures | A05 plus earlier gates | 2-3 weeks |
-| v0.3 ML Intelligence | Six anomaly candidates, statistical drift, held-out evaluation, declared lineage correlation | A06-A08 plus earlier gates | 3-4 weeks |
-| v0.4 Model Observability | Synthetic forecasting, chronological backtests, delayed actuals, performance alerts, MLflow links | A09-A12 plus earlier gates | 2-3 weeks |
-| v0.5 Agentic Investigation | Bounded evidence tools, workflow, optional Gemini, human rubric and failure handling | A13-A15 plus earlier gates | 2-3 weeks |
-| v1.0 Professional Public Release | Documentation, operational checks, resource measurements, licensing review, reproducible release evidence | A16 and all cumulative gates | 2-3 weeks |
+| v0.3 ML Intelligence | Six anomaly methods, statistical data/feature drift, held-out comparison | A06-A07 plus earlier gates | Re-estimate after v0.2 |
+| v0.4 Model Observability | Model versions, forecast backtests, prediction drift, delayed actuals, performance, MLflow links | A09-A12 plus earlier gates | Re-estimate after v0.3 |
+| v0.5 Lineage and Agentic Investigation | Lineage/impact/correlation, bounded evidence tools, optional Gemini, evaluation | A08, A13-A15 plus earlier gates | Re-estimate after v0.4 |
+| v0.6 Frontend Workflows | Complete responsive operator interface and accessible investigation journeys | A19 plus earlier gates | Break down after core workflows stabilize |
+| v0.7 Organizations and Identity | Teams, OIDC, memberships, RBAC, complete tenant-isolation enforcement | A20 plus applicable security gates | Identity-provider decision first |
+| v0.8 Integrations | Email/Slack/webhooks, subscriptions, historical reports, SDK/integration guides | A21 plus earlier gates | Connector/delivery contracts first |
+| v0.9 Production Hardening | Security/load/recovery, retention, audit review, deployment/runbooks | A22-A23 plus earlier gates | Measured workload and threat review first |
+| v1.0 Public Release | Fully functional within documented limits; cumulative evidence and licensing | A16 and all cumulative gates | Release review determines readiness |
+| v2.0 Proposed Direction | Justified streaming/scaling and approved automated remediation | New policy, safety and workload gates required | Unscheduled |
 
-Acceptance IDs are defined in [product requirements](product-requirements.md). Overall planning range: approximately **12-18 weeks**, plus contingency for access, learning, or evaluation redesign. Small internship-ready releases should be demonstrable before the full project is complete; do not label a prototype production-ready.
+Acceptance IDs are defined in [product requirements](product-requirements.md); benchmark definitions are in [testing strategy](testing-strategy.md). The earlier 12-18-week overall estimate is superseded by the expanded scope. No defensible total completion estimate exists yet. Break down each release with owner learning time, security work and contingency before scheduling. Early working releases support internship applications without claiming production readiness.
 
 ## Engineering and research sequencing
 
 1. Persist trustworthy evidence before adding detection sophistication.
 2. Build deterministic checks and a small reproducible failure suite.
 3. Freeze experimental protocols, compare fixed threshold, Z-score, IQR, MAD, Isolation Forest, and LOF candidate; select using measurements.
-4. Add drift and correlation evaluation without assuming either implies causality.
-5. Add model outcomes and delayed-label handling before AI explanations.
-6. Evaluate AI against a deterministic summary, with provider failure and untrusted-evidence cases.
-7. Prepare a public release only after scope, license, setup, limitations, and evidence are reviewable.
+4. Add drift, then model outcomes and delayed-label handling.
+5. Evaluate lineage/correlation independently, then evaluate AI against a deterministic summary with provider failure and untrusted-evidence cases.
+6. Complete frontend, organization/authorization and integration workflows before shared deployment.
+7. Measure recovery, security, performance and retention behavior before a public release claim.
 
-Airflow integration is optional demonstration work after the core producer contract works, tentatively v0.2-v0.4 depending on resource measurements. It is not a v0.1 dependency. CI is planned from v0.1; no workflow exists in Phase 01A.
+Airflow integration is optional demonstration work after the producer contract works, tentatively v0.2-v0.4 depending on resources. It is not a v0.1 dependency. CI is planned from v0.1; no workflow exists during Phase 01B.1. Authentication/tenant boundaries start in v0.1 even though complete organization workflows are v0.7.
 
 ## Risks and scope controls
 
@@ -58,4 +63,4 @@ Airflow integration is optional demonstration work after the core producer contr
 
 ## Beyond v1.0
 
-Potential future features include standards adapters, richer connectors, seasonal/multivariate detection, streaming, stronger identity/access controls, and carefully scoped remediation executors. None is committed scope. Each requires a concrete need, design review, resource assessment, and additional acceptance criteria.
+v2.0 proposes streaming, measured scaling and carefully scoped automated remediation governed by explicit human-approved policies. Approval must identify the action, scope, conditions, expiry and revocation path; require audit, rollback and safety evaluation. It is not current authorization. Microservices, Kafka, Redis, Celery and Kubernetes require measured justification. Seasonal/multivariate research and additional standards adapters remain separately prioritized possibilities.

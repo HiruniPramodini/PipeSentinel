@@ -37,7 +37,7 @@ Fit statistics and scalers on historical training windows only. Rolling scores m
 
 Handle zero variance/MAD explicitly: equal values are not anomalous; a changed value uses a documented fallback or configured bound. Insufficient history yields an `insufficient_data` state, not a normal result. Compare optional seasonal stratification or residualization when a plain rolling baseline fails; do not add complexity without evidence.
 
-Isolation Forest must appear in the comparison even if a simpler method is selected. LOF is an additional candidate and may be unsuitable for the available data. Select production methods using held-out effectiveness, false-alert burden, detection delay, cost, and explanation quality. There is no predetermined winner.
+Both Isolation Forest and Local Outlier Factor must appear in the comparison alongside fixed threshold, Z-score, IQR and MAD, even if a simpler method is selected. A method may prove unsuitable; record that finding rather than hiding it. Select production methods using held-out effectiveness, false-alert burden, detection delay, cost and explanation quality. There is no predetermined winner.
 
 ## Metrics and fair comparison
 
@@ -77,6 +77,8 @@ Evaluate degradation against both a fixed reference and the seasonal-naive basel
 
 ## Incident correlation
 
+Full lineage, downstream impact and correlation evaluation are v0.5; simple run-linked finding groups can exist earlier. Graph traversal must remain tenant-scoped and handle cycles, missing edges and bounded exploration.
+
 Begin with rules over run identity, declared lineage, event-time proximity, and signatures. Evaluate pairwise grouping precision/recall against manifest incident groups. Report over-merging and fragmentation, singleton handling, and ambiguous cases separately. Include independent failures at the same time, delayed arrivals, retry chains, and absent edges. Correlation quality must be evaluated independently of detector quality, then end to end.
 
 ## AI investigation and agentic workflow
@@ -90,6 +92,12 @@ Output should include incident/evidence IDs, observations, ranked hypotheses, su
 Compare against a deterministic incident-summary baseline. Use at least 20 held-out independent scenarios spanning clear, ambiguous, missing-evidence, and no-cause cases. Repeat AI trials; record model identifier, prompt/workflow version, parameters, token/cost observations, and latency. Score valid citations, supported factual claims, top-three cause accuracy where a cause is identifiable, abstention quality, and action usefulness with a predefined human rubric. Report no-cause handling separately rather than forcing a root cause.
 
 Include wrong or missing lineage, contradictory observations, prompt-injection strings, provider timeout, and rate limits. Avoid an LLM-only judge as the sole ground truth; manual review and known scenario causes are required. Human-approved recommendation records do not authorize action execution.
+
+## Tenant isolation and developer ownership
+
+Scope datasets, reference windows, model versions, experiment links, artifacts, predictions/actuals and AI evidence to an authorized tenant. Do not mix tenants when fitting baselines or retrieving examples. Authorize external-provider transfer; a shared provider does not grant shared evidence access. Retention must preserve or explicitly expire reproducibility evidence. Deterministic statistics and metrics stay outside the LLM.
+
+**LEARN FIRST:** explain assumptions, mathematics and failure modes. **DO IT YOURSELF:** when authorized, the owner implements experiment definitions, metrics and controlled scenarios, then submits work before integration. **GUIDED SUPPORT** provides progressive hints; complete implementations require explicit request. Use tested production libraries where appropriate; keep educational variants separate. **REVIEW AND VERIFY** records measured results; **INTERVIEW READY** requires explaining baselines, leakage and uncertainty. See [AGENTS.md](../AGENTS.md) and [testing strategy](testing-strategy.md).
 
 ## Method references
 

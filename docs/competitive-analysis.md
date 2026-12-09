@@ -17,7 +17,7 @@ No proprietary implementation details are assumed. Public documentation may chan
 
 ## Positioning hypothesis
 
-PipeSentinel aims to provide a small, teachable, local workflow from pipeline evidence to incident investigation, with a reproducible failure laboratory. This is a product hypothesis and learning objective. It is not evidence that the project is cheaper, faster, more accurate, or easier to operate than established alternatives.
+PipeSentinel aims to become organizational reliability software connecting existing pipelines, monitoring evidence and managing investigation/recovery workflows. Initial delivery is local and narrow; final direction includes identity, tenant isolation, integrations, self-hosting and potential hosted SaaS. A reproducible failure laboratory supports evaluation; teaching guides development. These are hypotheses, not evidence of lower cost, greater speed, accuracy or ease of operation than alternatives.
 
 The demonstration should show what was built, the workload tested, and where it fails. Comparisons should use equivalent inputs, documented configuration, licensed datasets, and reproducible methods before any quantitative claim is made.
 

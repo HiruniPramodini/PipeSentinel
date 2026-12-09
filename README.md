@@ -3,13 +3,15 @@
 **AI-Powered Data & ML Pipeline Reliability Platform**  
 **Detect. Diagnose. Resolve.**
 
-PipeSentinel is a planned lightweight, self-hosted platform for investigating the reliability of data and machine learning pipelines. It will connect execution events, data checks, statistical monitoring, model outcomes, and incident evidence in one understandable workflow.
+PipeSentinel is a planned production-oriented reliability platform for organizations operating data and machine learning pipelines. It will connect existing pipelines through a REST API and Python SDK, monitor reliability, investigate incidents using verifiable evidence, and manage human-approved recovery workflows. Self-hosted deployment is the initial direction; hosted SaaS is a potential future deployment model.
 
-**Current status: Phase 01A documentation foundation. No application, SDK, detectors, dashboard, deployment configuration, or CI workflow is implemented. No compatibility tests or benchmarks have been run.** The title describes the intended product; AI investigation is planned for v0.5.
+**Current status: Phase 01B.1 documentation refinement. No application, SDK, detectors, dashboard, deployment configuration, or CI workflow is implemented. No compatibility tests or benchmarks have been run. No production-readiness claim is made.** The title describes the intended product; AI investigation is planned for v0.5.
 
 ## Intended users and approach
 
-The initial user is a single engineer operating local batch pipelines. The project also serves as an undergraduate learning and portfolio project: each major decision should be explainable, reproducible, and supported by evidence.
+The first working release targets one local operator and a bootstrap workspace. The final product targets organization administrators, pipeline/data engineers, ML engineers, and incident responders. Tenant identity and authorization boundaries must be designed from the foundation; complete organization and identity workflows arrive later. Early local operation is not proof of safe multi-tenant deployment.
+
+The owner is the primary developer. Significant practical work follows **LEARN FIRST**, **DO IT YOURSELF**, **GUIDED SUPPORT**, **CODEX ASSISTED**, **REVIEW AND VERIFY**, and **INTERVIEW READY**, as defined in [AGENTS.md](AGENTS.md). The owner attempts implementation before receiving a complete solution unless explicitly requested.
 
 Accepted direction:
 
@@ -18,21 +20,27 @@ Accepted direction:
 - Batch-first checks and a database-backed background work queue.
 - Deterministic detection and statistical baselines before AI investigation.
 - Explicit integration contracts and domain-independent platform modules.
-- Local-first, single-operator deployment and human-approved remediation.
+- Versioned REST API and telemetry contracts, tenant-aware data ownership, and synchronous SQLAlchemy/Psycopg access initially.
+- Local-first, single-operator initial deployment; future organization workflows and human-approved remediation.
 - A separate synthetic retail demand forecasting demonstration; optional, isolated Airflow.
 
-Python 3.12 and 3.13 will be compared in Phase 01B. The installed Windows Python 3.13 must be preserved. React/TypeScript, Pandas/Pandera, SciPy/scikit-learn/XGBoost, MLflow, and LangGraph/Gemini are proposed technologies for their relevant later milestones, not verified dependency combinations.
+Python 3.13 is the leading compatibility candidate; 3.12 is the fallback. uv is the preferred dependency-workflow candidate and PostgreSQL 18 is the database candidate. Exact runtime and dependency versions remain provisional until verification. Preserve the existing Windows Python installation. React/TypeScript, Pandas/Pandera, SciPy/scikit-learn/XGBoost, MLflow, and LangGraph/Gemini remain candidates for later milestones, not verified combinations. See [dependency policy](docs/dependency-policy.md).
 
 ## Planned releases
 
 | Release | Intended outcome |
 |---|---|
-| v0.1 Pipeline Monitoring | Validated run events, failure/freshness checks, persisted evidence, minimal incident view |
+| v0.1 Pipeline Monitoring | Tenant-aware registration, scoped ingestion, durable run/retry/duration/freshness checks, minimal incident workflow |
 | v0.2 Data Reliability | Quality rules, schema comparison, dataset profiles, controlled data failures |
 | v0.3 ML Intelligence | Evaluated anomaly and drift methods; reproducible experiment comparison |
 | v0.4 Model Observability | Forecast baselines, delayed actuals, performance monitoring, MLflow references |
-| v0.5 Agentic Investigation | Optional evidence-grounded AI investigation with bounded read-only tools |
-| v1.0 Professional Public Release | Reproducible onboarding, release evidence, operational documentation and reviewed licensing |
+| v0.5 Lineage and Agentic Investigation | Lineage, impact, correlation, optional evidence-grounded AI with bounded read-only tools |
+| v0.6 Frontend Workflows | Complete operator interface, accessible and responsive investigation workflows |
+| v0.7 Organizations and Identity | Organization management, authentication, RBAC and tenant-isolation gates |
+| v0.8 Integrations | Notifications, historical reporting and integrations |
+| v0.9 Production Hardening | Security, performance, recovery and operational evidence |
+| v1.0 Public Release | Fully functional within documented limits, reproducible deployment and reviewed licensing |
+| v2.0 Proposed Direction | Justified streaming/scaling and approved automated remediation |
 
 An initial working v0.1 in approximately one to two weeks is a **provisional target**, dependent on environment access and scope. No release has shipped. See the [roadmap](docs/roadmap.md) for gates and longer-term estimates.
 
@@ -45,6 +53,8 @@ An initial working v0.1 in approximately one to two weeks is a **provisional tar
 5. [Competitive analysis](docs/competitive-analysis.md): source-backed engineering inspiration and limits of comparison.
 6. [Architecture decisions](docs/adr/0001-monorepo.md): monorepo, [modular monolith](docs/adr/0002-modular-monolith.md), [runtime](docs/adr/0003-python-runtime.md), and [batch-first](docs/adr/0004-batch-first.md).
 7. [Contributor and agent guidance](AGENTS.md): scope, engineering discipline, and mentoring expectations.
+8. [Security model](docs/security-model.md), [API contracts](docs/api-contracts.md), [testing strategy](docs/testing-strategy.md), [operations](docs/operations.md), and [dependency policy](docs/dependency-policy.md): distinct production-foundation requirements.
+9. Additional ADRs: [dependency workflow](docs/adr/0005-dependency-management.md), [synchronous database access](docs/adr/0006-synchronous-database-access.md), and [tenant-aware architecture](docs/adr/0007-tenant-aware-architecture.md).
 
 ## Repository structure
 
@@ -69,7 +79,7 @@ The platform must not depend on retail code. Experiments inform decisions but ar
 
 ## Getting started
 
-There is no runnable quick start yet. Read the environment assessment before making setup changes. `.env.example` documents intended names only and is not consumed by an application. Do not start containers or install dependencies as part of Phase 01A.
+There is no runnable quick start yet. Read the environment assessment before making setup changes. `.env.example` documents intended names only and is not consumed by an application. Phase 01B.1 authorizes documentation only; setup and implementation require the next explicit approval and the independent learning workflow.
 
 ## License and project claims
 

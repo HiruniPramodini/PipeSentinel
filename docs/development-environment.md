@@ -1,6 +1,6 @@
-# Development environment and Phase 01B plan
+# Development environment and owner-led verification plan
 
-Assessment date: 2026-12-09, user timezone Asia/Colombo. No dependencies were installed and no Docker resources were changed during Phase 01A.
+Assessment date: 2026-12-09, user timezone Asia/Colombo. Phase 01A and Phase 01B.1 are documentation work; Phase 01B assessment was read-only. No packages/runtimes were installed or Docker resources modified by these phases. Current authorization excludes setup, manifests/locks, services, global settings and permission bypass.
 
 ## Evidence inventory
 
@@ -21,11 +21,17 @@ Assessment date: 2026-12-09, user timezone Asia/Colombo. No dependencies were in
 
 PATH and permission differences between CMD and Codex do not establish missing or broken installations. Do not reinstall or modify Python/Docker to compensate without a verified need and authorization.
 
+The table above preserves the initial Phase 01A observations, not current Git status. In the subsequent Phase 01B assessment, the working tree was clean on main tracking origin/main, latest commit `b8dd15e`, with remote `https://github.com/HiruniPramodini/PipeSentinel.git`. Commits/remote were created outside the agent's Phase 01A work. Phase 01B.1 began from a clean working tree; documentation changes remain uncommitted.
+
+Further verified Phase 01B observations: Python and Docker directories were present on the Codex PATH, but absolute executable-path inspection returned access denied. Command discovery still failed. Docker info and port inventory could not be obtained. The leading explanation is a session permissions boundary, not simply an omitted PATH entry; the exact underlying mechanism is unverified. Direct shell PyPI access was socket-blocked while browser research worked. `PYTHONPATH` points to unrelated Eclipse SUMO tools; no causal link to the denial was established. Do not dump all environment variables or expose secrets while diagnosing.
+
+Actual container inventory, resource consumption, free headroom and proposed port availability remain unknown. The owner's working CMD session is the appropriate next read-only comparison point. Do not circumvent restrictions or expose a Docker TCP daemon as a workaround.
+
 The VS Code version probe created an untracked 132-byte `debug.log` containing a crash-handler access-denied message. Its untracked status, size, and exact contents were checked against the earlier observation, and it was removed under the user's explicit authorization. Avoid repeating that probe unnecessarily.
 
 ## Runtime decision and dependency gate
 
-Python 3.12 and 3.13 are candidates. Preserve the installed Windows Python 3.13. Select a project runtime separately, likely in Linux containers or an isolated environment. Do not claim full-stack compatibility from an individual package's Python support declaration.
+Python 3.13 is the leading candidate; 3.12 is fallback. uv is the preferred workflow candidate; PostgreSQL 18 is the database candidate. Preserve installed Windows Python 3.13. Select a patched project runtime separately after verification. No exact version is finalized by approval of these candidates. Do not claim compatibility from one package's support declaration.
 
 Python's lifecycle table should be rechecked when selecting a runtime: 3.12 is in security-only maintenance with end of life scheduled for October 2028. [Official Python lifecycle](https://devguide.python.org/versions/) (reviewed 2026-12-09).
 
@@ -44,18 +50,18 @@ The currently retrieved Airflow 3.4.0 prerequisites list Python 3.12 and 3.13, d
 
 A future comparison matrix should contain candidate runtime, exact package/image versions, declared Python support, wheel availability, resolver result, smoke-check result, and evidence references. Blank/unrun entries must say unverified. Phase 01B should verify the immediate core first and assess later-library metadata without prematurely installing the entire research stack.
 
-## Proposed Phase 01B sequence — not executed
+## Proposed owner-led practical sequence — not executed or authorized by this document
 
-1. Reconcile tool paths/access with the working CMD session using read-only checks. Do not print environment secrets or dump all environment variables.
-2. Inspect exact-version official dependency metadata and compare Python 3.12/3.13. Select a reproducible dependency/lock workflow; pip with a lock generator and uv are alternatives, neither is selected yet.
-3. Design minimal core environment isolation and review resource scope, ports, and credentials. Use current patched runtime images when selected; do not assume an old local patch version is appropriate for deployment.
-4. Under Phase 01B authorization, resolve/install only in an isolated project environment. Capture solver output and import checks. Do not modify global Python.
-5. When separately authorized to run project services, verify database connection, migration and restart behavior using PipeSentinel-only resources. Never start/stop or mutate unrelated containers, images, networks, or volumes.
-6. Record evidence, choose runtime, update ADR 0003, and begin the narrow v0.1 implementation only within the next authorized scope.
+1. **LEARN FIRST:** explain PATH/permissions, virtual environments, interpreter versus package version, wheels and locks.
+2. **DO IT YOURSELF:** after approval, the owner inventories Python/Docker paths and versions and summarized Docker resources from working CMD, read-only. Acceptance: record commands, shell, safe outputs, unavailable items and a reasoned explanation without reinstalling/changing settings. Submit results and wait.
+3. **REVIEW AND VERIFY:** review the inventory; resolve remaining questions without bypassing access restrictions. **GUIDED SUPPORT** supplies progressively stronger hints only as needed.
+4. In a separately authorized practical task, the owner prepares a uv/dependency comparison using official exact-version metadata and the matrix in [dependency policy](dependency-policy.md). No manifest or installation happens in Phase 01B.1.
+5. After scoped setup approval, the owner creates isolated environments, runs resolution/import/smoke checks, and designs PostgreSQL resources/credentials. Services and migrations require their own authorized scope; preserve all unrelated resources.
+6. Record actual results, choose runtime and update ADR 0003 only after evidence. Begin a narrow v0.1 implementation task following the independent-attempt policy, not an automatic full implementation.
 
 ## Resource and platform strategy
 
-Use a minimal API/worker/PostgreSQL core. API and worker can share an image, not an in-memory work queue. Keep frontend development optional when a minimal API workflow suffices. Airflow and MLflow belong to optional demonstration profiles/environments. With only approximately 7.61 GiB allocated and other workloads present, full-stack feasibility is unverified.
+Use a minimal API/worker/PostgreSQL core with synchronous SQLAlchemy/Psycopg, scoped producer credentials and tenant ownership. API and worker can share an image, not an in-memory durable queue. Keep frontend development optional for the first API slice. Airflow/MLflow belong to optional demonstration environments. With approximately 7.61 GiB allocated and other workloads present, full-stack feasibility is unverified. Proposed port/resource limits are in [operations](operations.md); no availability is claimed.
 
 Use unique project-scoped names and volumes; avoid fixed container names and port conflicts. Do not use global prune, broad Compose teardown, or volume deletion commands. No Compose file exists now. `.env.example` is documentation only, with deliberately unusable placeholders and AI disabled.
 
@@ -71,4 +77,4 @@ Windows-mounted bind paths, line endings, executable permissions, and WSL filesy
 - Event time versus receipt time; freshness schedules and grace periods.
 - Baselines, chronological splits, leakage, and held-out evaluation.
 
-Open decisions: dependency manager, exact runtime/packages/PostgreSQL version, local producer authentication, retention limits, port allocation, and available resource headroom. No compatibility or performance results are claimed.
+Open decisions: exact uv/runtime/package/image versions, build backend, concrete credential mechanism, retention/audit/backup periods, port availability and resource headroom. uv preference and synchronous access are approved directions, not completed setup. No compatibility or performance results are claimed. **INTERVIEW READY:** explain why a PATH entry plus command-discovery failure does not prove that software is absent.

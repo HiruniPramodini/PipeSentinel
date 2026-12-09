@@ -22,4 +22,6 @@ Atomic changes can update producer contracts and consumers together. Documentati
 
 ## Revisit conditions
 
+Phase 01B.1 refinement: organization/security/operations documents and future identity/integration modules remain in this repository. Separate backend, demonstration, experiments, SDK and optional AI environments do not require separate repositories or one global dependency graph. Owner-led implementation follows [AGENTS.md](../../AGENTS.md).
+
 Reconsider when separate ownership/security boundaries, independent SDK adoption, or measured repository/CI overhead outweigh coordinated development benefits. Record an ADR before splitting components.

@@ -8,15 +8,18 @@ PipeSentinel is the observer, not the pipeline scheduler. The external retail de
 
 The accepted backend is a modular monolith: one codebase and release unit with internal domain boundaries. The API and worker may be separate processes from the same image. This is still a modular monolith, not independent microservices. PostgreSQL stores durable state. React/TypeScript is the proposed operator interface; v0.1 should use the smallest useful interface rather than a broad dashboard.
 
+The accepted foundation also includes tenant-aware ownership, synchronous SQLAlchemy/Psycopg access, versioned REST/telemetry contracts, and deterministic evidence before AI. Python 3.13 leads compatibility evaluation, 3.12 is fallback, uv is preferred, and PostgreSQL 18 is a candidate. These approvals do not establish exact-version compatibility. The final product includes organization/team workflows and potential hosted SaaS; early deployment remains local and single operator until security gates pass.
+
 ```mermaid
 flowchart LR
     Producer[External batch pipeline] --> Client[Optional Python SDK]
-    Client --> API[FastAPI ingestion]
+    Client --> Auth[Credential scope and tenant context]
+    Auth --> API[FastAPI ingestion]
     API --> DB[(PostgreSQL evidence and work)]
     DB --> Worker[Background checks]
     Worker --> Findings[Findings and incident correlation]
     Findings --> DB
-    UI[Operator interface] --> API
+    UI[Operator interface] --> Auth
     AI[Optional v0.5 diagnosis] --> Evidence[Bounded evidence services]
     Evidence --> DB
     AI --> Review[Human review]
@@ -28,6 +31,8 @@ The SDK is a convenience client, not the source of truth for validation. Produce
 
 | Module | Responsibilities and owned records | Does not own |
 |---|---|---|
+| Identity/workspaces | Tenant identity, local operator boundary initially; future organizations, memberships, roles and OIDC mapping | Permission inferred from caller-supplied tenant IDs |
+| Integrations | Scoped producer credential lifecycle and source ownership; future connector/destination configuration | Unrestricted secret disclosure or arbitrary outbound access |
 | Registry/lineage | Asset identity, pipeline/dataset/model metadata, ownership, declared dependency edges | Pipeline scheduling or inferred causality |
 | Ingestion | Contract versions, observation provenance, deduplication, validation outcomes | Statistical interpretation |
 | Run monitoring | Run/attempt state, failure and freshness checks, expected schedule policies | External task execution |
@@ -35,6 +40,7 @@ The SDK is a convenience client, not the source of truth for validation. Produce
 | ML monitoring | Reference windows, drift, predictions/actuals, performance windows | Automatic training/deployment |
 | Incidents | Finding groups, severity policy, lifecycle, evidence links, audit trail | Fabricating root causes |
 | Diagnosis | Evidence snapshots, hypotheses, cited reports, recommendations and review records | Unrestricted SQL, shell access, or remediation execution |
+| Notifications/reporting | Future tenant-scoped reports, subscriptions, bounded delivery and export jobs | Cross-tenant data or unrestricted webhook destinations |
 | Platform services | Configuration, persistence primitives, queue mechanics, health and logging | Domain decisions hidden in a generic utility layer |
 
 Each module owns its writes and exposes explicit application services. Start with one PostgreSQL database, clear table ownership, and transactions where necessary. Other modules use public services or read projections rather than arbitrary cross-module mutations. Separate schemas/databases are alternatives, not an initial requirement.
@@ -43,7 +49,7 @@ Each module owns its writes and exposes explicit application services. Start wit
 
 Use opaque stable IDs, not display names, for references. Initial observation envelope candidates: `contract_version`, `source_id`, `event_id`, `asset_id`, `run_id`, `attempt_id`, `event_type`, `occurred_at`, and typed payload. Server adds `received_at`, integrity metadata, and durable receipt identity. Field spelling and endpoint paths are not finalized.
 
-Use a uniqueness constraint on source/event ID. An identical replay returns the original receipt; conflicting reuse is rejected. Distinguish attempts so a successful retry does not erase an earlier failure. Define allowed run transitions and late-event reconciliation explicitly. Invalid input is rejected; accepted-but-unprocessable work remains inspectable.
+Use a uniqueness constraint on tenant/source/event ID. An identical replay returns the original receipt; conflicting reuse is rejected. Distinguish attempts so a successful retry does not erase an earlier failure. Define allowed run transitions and late-event reconciliation explicitly. Invalid input is rejected; accepted-but-unprocessable work remains inspectable. See [API contracts](api-contracts.md) for the proposed acknowledgment, error, ordering and SDK policies.
 
 Proposed record families: assets/lineage, runs/attempts, observations, profile/schema versions, check configurations/results, findings, incidents/finding links, work items, diagnosis reports, and audit events. SQLAlchemy provides persistence mappings; Alembic records schema evolution. PostgreSQL constraints enforce identity and relationships. JSON payloads may preserve validated variable evidence but should not replace all typed columns.
 
@@ -55,18 +61,34 @@ Proposed states: pending, leased, succeeded, retryable failure, terminal failure
 
 Industry use: this pattern is useful when a single application needs reliable asynchronous work without a separate broker. Alternatives: in-process background tasks (simpler but not durable), Redis/Celery or a broker (richer operations but another service), and workflow engines (more orchestration capability). PostgreSQL polling consumes resources and needs careful leases, retries, and monitoring; revisit it when measured throughput or scheduling needs justify change.
 
+Proposed claim algorithm: select due items with row locks and skip already locked items; atomically record owner, lease token and expiry; commit immediately. Compute outside the claim transaction. Finalization verifies token, current ownership and an unexpired lease before committing results and completion together. An expired worker must not overwrite a replacement worker. Heartbeats renew only the current unexpired lease; processing timeouts and maximum attempts remain bounded. Graceful shutdown stops new claims and either completes current work within a deadline or lets its lease expire. Tenant context is mandatory in every item. Test contention, termination, expired leases, stale completion and terminal failures. Exact SQL/schema and timing values are unimplemented proposals.
+
+## Tenant and database boundaries
+
+Use non-null tenant IDs on tenant-owned records, scoped uniqueness, and composite references preventing cross-tenant relationships. Resolve a `TenantContext` from verified credentials; require it through API services, repositories, worker jobs, evidence reads and future artifact/export/cache keys. A bootstrap workspace is an initial deployment convenience, not authorization. Global platform records need explicit classification rather than arbitrary null tenant IDs.
+
+Synchronous SQLAlchemy/Psycopg is accepted initially: one session per request/work unit, explicit transaction boundaries, no shared concurrent sessions. Blocking database calls belong in synchronous handlers/workers, not directly on an async event loop. Dependency injection supplies settings, sessions, credential context and services without embedding HTTP concerns into domain logic. Interfaces should follow real boundaries; avoid a generic repository framework for every table.
+
+Proposed pool limits are size 3 and overflow 2 per process, with bounded waits and database/statement timeouts. Total connection budget must include all API/worker processes, migration and administrative use. Keep migration credentials separate from the runtime role. Review Alembic scripts and apply once per deployment; do not migrate independently from every API startup. Schema upgrades use backward-compatible expand/contract steps when mixed versions run. See [operations](operations.md).
+
+## Evidence and storage lifecycle
+
+PostgreSQL owns metadata, profiles, check configuration/results and artifact references. Large raw data/model artifacts remain outside the API/database by default. Future S3-compatible storage uses tenant-scoped keys, content metadata and authorized access; Parquet/DuckDB/pgvector require separate use cases. Track evidence hashes and method/configuration versions so investigations remain reproducible.
+
+Retention is policy-driven: propose 30 days for ordinary metadata, subject to review; active incidents may require holds. Audit and backups need independent retention rules. Deletion must be tenant-scoped, bounded, auditable, retryable and aware of evidence dependencies. Mark missing/expired evidence explicitly, and define restoration/re-deletion behavior. No retention or object store implementation exists.
+
 ## Time, lineage, and correlation
 
 Store timestamps in UTC, retaining event and receipt time separately. Freshness requires an expected schedule, timezone, grace period, and last expected successful batch. An event-time watermark or explicit lateness policy will control reconciliation. A worker being delayed must be distinguished from a producer being late.
 
-Start with declared asset-level lineage and deterministic correlation: shared run/attempt, upstream/downstream edges, time proximity, and failure signature. Preserve the rule and evidence for every grouping. Avoid collapsing unrelated concurrent incidents. A proposed root-cause candidate is a hypothesis; lineage and time association do not prove causation.
+Start with simple run-linked finding groups. Full declared asset-level lineage, downstream impact and correlation are v0.5: shared run/attempt, upstream/downstream edges, time proximity and signatures. Preserve the rule and evidence for every grouping. Avoid collapsing unrelated concurrent incidents. A proposed root-cause candidate is a hypothesis; lineage and time association do not prove causation.
 
 ## Safety, resources, and observability
 
-Initial scope is local-first and single operator. Bind to localhost; the exact producer credential approach is unresolved before any network exposure. Bound payloads and execution time, redact logs, and avoid raw dataset retention by default. UI, configuration, and prompts must not expose credentials. Retention and deletion policy require a later concrete design.
+Initial scope is local-first and single operator. Publish ports on loopback, use a separate local management credential and scoped producer keys, and fail closed without valid context. Container processes may bind internally to all container interfaces while host publications stay loopback. Bound payloads/execution, redact logs, and avoid raw dataset retention by default. No public unauthenticated development service is permitted. Full identity/RBAC and shared-deployment gating are in [security model](security-model.md).
 
 Use scoped Compose project resources when authorized; do not attach unrelated volumes/networks. Airflow remains in an optional isolated environment. MLflow is optional for the external demonstration, with separate metadata ownership; sharing a database server would still require distinct databases/roles. Do not provision these now.
 
 Operational signals should include ingestion failures, queue age, lease recovery, check duration/errors, incident volume, and AI request outcomes. A health endpoint alone is insufficient: distinguish process liveness from dependency readiness. Instrumentation and resource limits are planned, not measured.
 
-See [environment assessment](development-environment.md), [acceptance criteria](product-requirements.md), and [ML design](ml-design.md).
+See [environment assessment](development-environment.md), [acceptance criteria](product-requirements.md), [ML design](ml-design.md), [testing strategy](testing-strategy.md), and [dependency policy](dependency-policy.md). No architecture diagram or accepted ADR is proof that these controls are implemented.
