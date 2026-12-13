@@ -1,0 +1,27 @@
+
+[project]
+name = "pipesentinel-backend"
+version = "0.1.0"
+description = "Backend for PipeSentinel's data and ML pipeline reliability platform"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "alembic>=1.20.1",
+    "fastapi>=0.168.0",
+    "psycopg[binary]>=3.3.10",
+    "pydantic>=2.14.4",
+    "pydantic-settings>=2.16.4",
+    "sqlalchemy>=2.1.10",
+    "uvicorn>=0.56.0",
+]
+
+[dependency-groups]
+dev = [
+    "httpx>=0.29.0",
+    "mypy>=2.4.1",
+    "pytest>=9.2.0",
+    "ruff>=0.17.7",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
