@@ -1,80 +1,285 @@
 # Development environment and owner-led verification plan
 
 Assessment date: 2026-12-09, user timezone Asia/Colombo. Phase 01A and Phase 01B.1 are documentation work; Phase 01B assessment was read-only. No packages/runtimes were installed or Docker resources modified by these phases. Current authorization excludes setup, manifests/locks, services, global settings and permission bypass.
+## Document Status
 
-## Evidence inventory
+This document preserves the original Phase 01A and Phase 01B development environment assessment as historical engineering evidence.
 
-| Item | Evidence classification | Observation |
+The initial observations, restrictions, proposed decisions, and unverified assumptions describe the project at the time of that assessment. They must not be interpreted as the current implementation status.
+
+Subsequent owner-authorized implementation has established the Python runtime, dependency management workflow, PostgreSQL infrastructure, database access controls, application configuration, and automated testing foundation.
+
+Refer to the Current Development Environment and Implementation Status section for the latest verified implementation results.
+
+## Current Development Environment and Implementation Status
+
+The following information supersedes outdated implementation-status statements in the initial environment assessment while preserving the original observations as historical evidence.
+
+### Verified Development Environment
+
+| Component | Version / Configuration | Status |
 |---|---|---|
-| Workspace | Verified | `C:\Users\hirun\Desktop\PipeSentinel` |
-| Git | Verified | `2.50.1.windows.1`; main branch, no commits and no configured remote at initial inspection |
-| Initial contents | Verified | Only `.git` before inspection side effect |
-| PowerShell | Verified | 7.6.4 |
-| Node.js / npm | Verified | 24.15.0 / 11.12.1 |
-| VS Code | Verified | 1.149.0, x64 |
-| Windows Python | User-reported | Python 3.13.0; Python works in the user's Windows CMD session |
-| Python access here | Verified limitation | `python` and `py` were not resolved on the Codex session PATH; a candidate user installation path could not be inspected due to access denial |
-| Docker / Compose | User-reported | Docker 29.7.2, Compose 5.3.1; Docker works in the user's Windows CMD session |
-| Docker access here | Verified limitation | `docker` was not resolved on the Codex session PATH; one conventional executable path did not exist |
-| WSL2 | User-reported / access limitation | WSL2 setup reported by user; `wsl --status` returned access denied in Codex |
-| Docker allocation | User-reported | 12 logical CPUs, approximately 7.61 GiB RAM |
+| Operating system | Windows | Operational |
+| System Python | 3.13.0 | Preserved |
+| Project Python | 3.13.18 | Installed and verified |
+| uv | 0.13.13 | Operational |
+| Git | 2.50.1.windows.1 | Operational |
+| Node.js | 24.15.0 | Available |
+| npm | 11.12.1 | Available |
+| Docker | 29.7.2 | Operational |
+| Docker Compose | 5.3.1 | Operational |
+| PostgreSQL | 18.7 | Operational |
+| Python virtual environment | backend/.venv | Verified |
+| Dependency manifest | backend/pyproject.toml | Implemented |
+| Dependency lockfile | backend/uv.lock | Verified |
 
-PATH and permission differences between CMD and Codex do not establish missing or broken installations. Do not reinstall or modify Python/Docker to compensate without a verified need and authorization.
+### Backend Technology Versions
 
-The table above preserves the initial Phase 01A observations, not current Git status. In the subsequent Phase 01B assessment, the working tree was clean on main tracking origin/main, latest commit `b8dd15e`, with remote `https://github.com/HiruniPramodini/PipeSentinel.git`. Commits/remote were created outside the agent's Phase 01A work. Phase 01B.1 began from a clean working tree; documentation changes remain uncommitted.
-
-Further verified Phase 01B observations: Python and Docker directories were present on the Codex PATH, but absolute executable-path inspection returned access denied. Command discovery still failed. Docker info and port inventory could not be obtained. The leading explanation is a session permissions boundary, not simply an omitted PATH entry; the exact underlying mechanism is unverified. Direct shell PyPI access was socket-blocked while browser research worked. `PYTHONPATH` points to unrelated Eclipse SUMO tools; no causal link to the denial was established. Do not dump all environment variables or expose secrets while diagnosing.
-
-Actual container inventory, resource consumption, free headroom and proposed port availability remain unknown. The owner's working CMD session is the appropriate next read-only comparison point. Do not circumvent restrictions or expose a Docker TCP daemon as a workaround.
-
-The VS Code version probe created an untracked 132-byte `debug.log` containing a crash-handler access-denied message. Its untracked status, size, and exact contents were checked against the earlier observation, and it was removed under the user's explicit authorization. Avoid repeating that probe unnecessarily.
-
-## Runtime decision and dependency gate
-
-Python 3.13 is the leading candidate; 3.12 is fallback. uv is the preferred workflow candidate; PostgreSQL 18 is the database candidate. Preserve installed Windows Python 3.13. Select a patched project runtime separately after verification. No exact version is finalized by approval of these candidates. Do not claim compatibility from one package's support declaration.
-
-Python's lifecycle table should be rechecked when selecting a runtime: 3.12 is in security-only maintenance with end of life scheduled for October 2028. [Official Python lifecycle](https://devguide.python.org/versions/) (reviewed 2026-12-09).
-
-The currently retrieved Airflow 3.4.0 prerequisites list Python 3.12 and 3.13, describe Windows development through WSL2/Linux containers, and recommend at least 4 GB memory. This is upstream documentation, not a PipeSentinel compatibility test or a selected Airflow version. [Official Airflow prerequisites](https://airflow.apache.org/docs/apache-airflow/stable/installation/prerequisites.html) (reviewed 2026-12-09).
-
-| Group | Phase 01B / later verification concern |
+| Technology | Installed Version |
 |---|---|
-| FastAPI / Pydantic | Compatible major versions and request validation semantics |
-| SQLAlchemy / Alembic / PostgreSQL driver | Driver wheels, sync/async approach, migration compatibility |
-| NumPy / Pandas / SciPy / scikit-learn / XGBoost | Python support, Linux wheels, mutually compatible constraints |
-| Pandera / Pandas | API compatibility, nullable dtypes, schema behavior |
-| Airflow / providers | Release-specific constraints, separate environment, optional resource cost |
-| MLflow | Tracking/artifact APIs and dependency footprint; isolate demo dependencies |
-| LangGraph / Gemini SDK | Defer exact versions to v0.5; validate structured responses, retries, model availability and cost |
-| React / TypeScript / build tooling | Node engine support, dependency lockfile, reproducible build |
+| FastAPI | 0.168.0 |
+| Uvicorn | 0.56.0 |
+| Pydantic | 2.14.4 |
+| Pydantic Settings | 2.16.4 |
+| SQLAlchemy | 2.1.10 |
+| Psycopg | 3.3.10 |
+| Alembic | 1.20.1 |
+| Pytest | 9.2.0 |
+| HTTPX | 0.29.0 |
+| Starlette | 1.10.0 |
+| Ruff | 0.17.7 |
+| Mypy | 2.4.1 |
 
-A future comparison matrix should contain candidate runtime, exact package/image versions, declared Python support, wheel availability, resolver result, smoke-check result, and evidence references. Blank/unrun entries must say unverified. Phase 01B should verify the immediate core first and assess later-library metadata without prematurely installing the entire research stack.
+The installed dependency set passed the uv package compatibility check. The dependency lockfile also passed offline verification.
 
-## Proposed owner-led practical sequence — not executed or authorized by this document
+These checks establish dependency consistency for the current environment, not compatibility with every future PipeSentinel dependency.
 
-1. **LEARN FIRST:** explain PATH/permissions, virtual environments, interpreter versus package version, wheels and locks.
-2. **DO IT YOURSELF:** after approval, the owner inventories Python/Docker paths and versions and summarized Docker resources from working CMD, read-only. Acceptance: record commands, shell, safe outputs, unavailable items and a reasoned explanation without reinstalling/changing settings. Submit results and wait.
-3. **REVIEW AND VERIFY:** review the inventory; resolve remaining questions without bypassing access restrictions. **GUIDED SUPPORT** supplies progressively stronger hints only as needed.
-4. In a separately authorized practical task, the owner prepares a uv/dependency comparison using official exact-version metadata and the matrix in [dependency policy](dependency-policy.md). No manifest or installation happens in Phase 01B.1.
-5. After scoped setup approval, the owner creates isolated environments, runs resolution/import/smoke checks, and designs PostgreSQL resources/credentials. Services and migrations require their own authorized scope; preserve all unrelated resources.
-6. Record actual results, choose runtime and update ADR 0003 only after evidence. Begin a narrow v0.1 implementation task following the independent-attempt policy, not an automatic full implementation.
+### PostgreSQL Infrastructure
 
-## Resource and platform strategy
+PostgreSQL is deployed locally through Docker Compose using project-scoped infrastructure.
 
-Use a minimal API/worker/PostgreSQL core with synchronous SQLAlchemy/Psycopg, scoped producer credentials and tenant ownership. API and worker can share an image, not an in-memory durable queue. Keep frontend development optional for the first API slice. Airflow/MLflow belong to optional demonstration environments. With approximately 7.61 GiB allocated and other workloads present, full-stack feasibility is unverified. Proposed port/resource limits are in [operations](operations.md); no availability is claimed.
+| Configuration | Value |
+|---|---|
+| Compose project | pipesentinel-dev |
+| Database image | postgres:18 |
+| Database name | pipesentinel |
+| Host binding | 127.0.0.1 |
+| Host port | 55432 |
+| Container port | 5432 |
+| Application schema | app |
+| Persistent volume | pipesentinel-dev_postgres_data |
+| PostgreSQL memory limit | 768 MiB |
+| PostgreSQL CPU limit | 1.0 |
 
-Use unique project-scoped names and volumes; avoid fixed container names and port conflicts. Do not use global prune, broad Compose teardown, or volume deletion commands. No Compose file exists now. `.env.example` is documentation only, with deliberately unusable placeholders and AI disabled.
+Implemented infrastructure files:
 
-Windows-mounted bind paths, line endings, executable permissions, and WSL filesystem performance need assessment. Keeping the repository on Windows initially is an assumption, not a performance recommendation. Do not move the repository during this phase.
+- infra/docker/compose.yaml
+- infra/docker/postgres/bootstrap.sql
 
-## Concepts to understand before implementation
+The PostgreSQL container health check and direct database connectivity have been verified. Persistent storage is configured through a named Docker volume.
 
-- PATH versus installed software; shell permissions versus installation health.
-- Virtual environments versus containers; images versus containers versus persistent volumes.
-- Runtime versions, package constraints, wheels, lockfiles, and reproducible builds.
-- Transactions, unique constraints, migrations, and durable acknowledgment.
-- At-least-once processing, idempotency, leases, and retry backoff.
-- Event time versus receipt time; freshness schedules and grace periods.
-- Baselines, chronological splits, leakage, and held-out evaluation.
+Resource limits are initial development settings and have not been validated through production workload benchmarks.
 
-Open decisions: exact uv/runtime/package/image versions, build backend, concrete credential mechanism, retention/audit/backup periods, port availability and resource headroom. uv preference and synchronous access are approved directions, not completed setup. No compatibility or performance results are claimed. **INTERVIEW READY:** explain why a PATH entry plus command-discovery failure does not prove that software is absent.
+### Database Access Control
+
+PipeSentinel separates administrative, migration, and application database responsibilities.
+
+| Database Role | Responsibility |
+|---|---|
+| pipesentinel_admin | Database administration and infrastructure bootstrap |
+| pipesentinel_migrator | Application schema ownership and database migrations |
+| pipesentinel_app | Restricted application database access |
+
+The application role has schema usage and default SELECT, INSERT, and UPDATE permissions on tables created by the migration role in the application schema.
+
+Manual permission tests verified that the application role could perform authorized data operations while unauthorized DELETE, CREATE, ALTER, and DROP operations on the test objects were rejected.
+
+The PostgreSQL bootstrap script supports repeatable local database role and schema initialization.
+
+Database role separation does not establish tenant isolation. Tenant ownership constraints, authorization enforcement, and cross-tenant access tests remain separate implementation requirements.
+
+### Python Database Connectivity
+
+A PostgreSQL connectivity diagnostic script is available at:
+
+backend/scripts/check_db_connection.py
+
+The diagnostic verifies:
+
+- PostgreSQL connectivity through Psycopg.
+- Expected database identity.
+- Expected application database role.
+- PostgreSQL server version.
+- Application schema search path.
+- Schema usage permissions.
+- Absence of application schema creation privileges.
+
+The diagnostic passed against the local PostgreSQL instance.
+
+SQLAlchemy engine integration, connection pooling behaviour, and transaction management require separate implementation and verification.
+
+## Backend Application Configuration
+
+PipeSentinel uses Pydantic Settings to provide centralized, typed, validated, and reusable application configuration.
+
+Implementation:
+
+backend/src/pipesentinel/platform/config.py
+
+### Configuration Variables
+
+| Variable | Default | Description |
+|---|---|---|
+| PIPESENTINEL_ENV | development | Application environment |
+| LOG_LEVEL | INFO | Application logging level |
+| HOST | 127.0.0.1 | API server bind address |
+| PORT | 8100 | API server port |
+| DATABASE_URL | Required | PostgreSQL connection URL |
+| DB_POOL_SIZE | 3 | Regular connection pool capacity |
+| DB_MAX_OVERFLOW | 2 | Maximum additional connections |
+
+### Configuration Loading
+
+Configuration is loaded in the following precedence order:
+
+1. Explicit initialization arguments.
+2. Operating system environment variables.
+3. Project root dotenv file.
+4. Field defaults.
+
+Application settings are cached using functools.lru_cache to avoid repeated configuration initialization.
+
+### Configuration Validation
+
+The application configuration module validates:
+
+- Supported application environments.
+- Supported logging levels.
+- Server port boundaries.
+- Required database connection URLs.
+- PostgreSQL and Psycopg driver selection.
+- Database hostname, username, and database name.
+- Database port boundaries.
+- Minimum database connection pool size.
+- Non-negative maximum overflow values.
+
+The configured pool size of three and maximum overflow of two are initial development defaults. They represent a proposed maximum of five simultaneous checked-out connections per SQLAlchemy engine when the engine is implemented with these settings.
+
+Connection pooling performance has not yet been measured.
+
+### Configuration Security
+
+Database connection URLs are represented using Pydantic SecretStr to reduce accidental credential exposure.
+
+SecretStr provides masking rather than encryption.
+
+Actual credentials must remain in the ignored project root dotenv file or an approved secret management system.
+
+The environment template must not contain real credentials.
+
+Application database credentials must remain separate from migration and administrative credentials.
+
+### Static Type Checking
+
+The Pydantic Mypy plugin is configured in backend/pyproject.toml:
+
+```toml
+[tool.mypy]
+plugins = ["pydantic.mypy"]
+```
+
+The plugin supports static analysis of Pydantic models and BaseSettings initialization behaviour.
+
+Mypy verification completed successfully with no reported issues across four source files at the configuration implementation checkpoint.
+
+## Automated Testing and Quality Verification
+
+The configuration test suite is implemented in:
+
+backend/tests/test_config.py
+
+### Configuration Test Coverage Areas
+
+| Test Category | Passing Tests |
+|---|---:|
+| Database URL validation | 8 |
+| Server port boundary validation | 6 |
+| Database connection pool size validation | 4 |
+| Maximum overflow validation | 3 |
+| Default configuration | 1 |
+| Environment variable configuration | 2 |
+| Temporary dotenv file loading | 1 |
+| Secret masking | 1 |
+| Settings caching | 1 |
+| Total | 27 |
+
+The tests use dummy database URLs, temporary environment files, and isolated environment variables. They do not require a running PostgreSQL instance.
+
+### Verified Quality Results
+
+| Quality Check | Result |
+|---|---|
+| Configuration tests | 27 passed |
+| Health endpoint test | 1 passed |
+| Complete backend test suite | 28 passed |
+| Test pass rate | 100% |
+| Ruff linting | Passed |
+| Ruff formatting | 6 files verified |
+| Mypy | No issues across 4 source files |
+| Installed dependency compatibility | 38 packages compatible |
+| Dependency lockfile verification | Passed |
+| Deprecation warnings | 1 |
+
+The latest recorded complete test execution finished in 0.67 seconds.
+
+These results describe the configuration implementation checkpoint. They do not establish complete application correctness, code coverage, production readiness, or database performance.
+
+### Verification Commands
+
+Execute the following commands from the backend directory:
+
+```cmd
+uv run --offline --no-sync ruff check src tests
+uv run --offline --no-sync ruff format --check src tests
+uv run --offline --no-sync mypy src
+uv run --offline --no-sync pytest -v
+uv pip check
+uv lock --check --offline
+```
+
+### Known Technical Debt
+
+The FastAPI health endpoint test currently produces a Starlette deprecation warning related to HTTPX integration.
+
+All existing tests continue to pass. The testing dependency migration must be evaluated against the installed FastAPI and Starlette versions before changing dependencies.
+
+Additional outstanding verification includes:
+
+- SQLAlchemy engine connectivity.
+- Connection pooling behaviour under concurrent workloads.
+- Database transaction and rollback behaviour.
+- Database readiness checks.
+- Migration reproducibility.
+- Tenant isolation and authorization enforcement.
+- Code coverage measurement.
+- Security vulnerability assessment.
+- Performance and resource consumption benchmarks.
+
+## Next Implementation Phase
+
+The next authorized development slice focuses on establishing the application database layer.
+
+Planned implementation sequence:
+
+1. SQLAlchemy engine configuration.
+2. Database connection pooling.
+3. Database session lifecycle management.
+4. PostgreSQL integration tests.
+5. Database readiness endpoint.
+6. SQLAlchemy ORM models.
+7. Alembic database migrations.
+8. Pipeline registry REST APIs.
+
+The owner-led independent implementation policy remains applicable. Each major component should be understood, implemented, tested, reviewed, and committed separately.
+
+No production deployment, production performance, or complete platform functionality is claimed at this stage.
