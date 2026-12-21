@@ -1,6 +1,6 @@
 # Security model
 
-Status: accepted tenant-aware architectural direction; controls and exact mechanisms below are proposed and unimplemented. Reviewed 2026-12-09. This is not a security certification. Phase 01B.1 changes documentation only.
+Status: accepted tenant-aware direction; organization/workspace model and controls are proposed and unimplemented. Reconciled 2026-12-21, Phase 02.11 documentation only. Tenant isolation is not established.
 
 ## Purpose, threats and trust boundaries
 
@@ -12,9 +12,11 @@ Boundaries: external producer to ingestion; operator browser to API; API to data
 
 ## Incremental identity and authorization
 
-v0.1 uses one bootstrap workspace, a distinct local management credential and scoped producer credentials. Fail closed without valid context. Store producer keys as non-recoverable verifiers using a reviewed high-entropy token design, with public key identifier, tenant/source scope, status and timestamps. Show the secret only at creation; never persist it in plaintext or logs. Define rotation overlap, expiry and revocation tests before implementation. The operator secret is configured outside Git and must not grant producer keys administrative access.
+**Proposal:** follow the [database design](database-design.md) action matrix. Organization roles are owner/admin/member; ordinary members receive explicit workspace operator/viewer grants. Owners/admins have organization-wide access subject to lifecycle/action rules, but admins cannot manage owners. Active user, organization, membership, workspace and applicable grant status are required. Revocation overrides grants. Last-active-owner continuity needs a concurrency-safe protocol.
 
-v0.7 adds OIDC identity mapping, organization memberships and role-based access. Initial role candidates are administrator, operator and viewer; producer credentials form a separate integration principal. Build an explicit action matrix before implementation, including credential creation/revocation, asset changes, evidence reads, incident transitions, exports and approval actions. Never infer permission from a valid token alone. Membership and key revocation need a documented propagation bound and tests; the exact bound remains open.
+Global users map from verified OIDC issuer/subject identities, not email matching. Producer credentials are separate machine principals owned by one organization/workspace, with explicit pipeline `observations:write` grants. Missing, expired, revoked or out-of-scope credentials deny ingestion. Human management roles do not grant observation submission. Disclose secrets once and store only a separately reviewed non-recoverable verifier.
+
+**Unresolved:** the earlier local management-token proposal lacks a defined mapping into this identity/membership model. Any bootstrap workflow must be explicit, local-only, auditable and unable to bypass authorization. v0.7 remains the richer organization-management milestone, not permission to defer foundational authorization. Rotation overlap, revocation concurrency/propagation and worker authorization for previously accepted work need decisions and tests.
 
 Use an established suitable identity provider instead of creating password storage. Alternatives include a self-hosted provider or managed OIDC service, trading operational work against cost/control. Provider selection, session versus bearer-token design, CSRF controls, cookie policy, callback validation and logout semantics require a separate decision. OAuth access authorization and OIDC user identity are related but not interchangeable concepts.
 
@@ -52,3 +54,11 @@ Require negative tests for each action/role, cross-tenant read/write/link, revok
 **LEARN FIRST:** distinguish identity, permission, tenant ownership and database privilege. **DO IT YOURSELF:** when security implementation is authorized, write the action matrix and negative test cases before implementing credentials. Wait for review before proceeding. **INTERVIEW READY:** explain why UUIDs, CORS and a valid JWT each fail to provide complete authorization.
 
 References retained from the 2026-12-09 assessment, not integration verification: [OWASP multi-tenant guidance](https://cheatsheetseries.owasp.org/cheatsheets/Multi_Tenant_Security_Cheat_Sheet.html), [PostgreSQL RLS](https://www.postgresql.org/docs/current/ddl-rowsecurity.html), [Docker daemon access](https://docs.docker.com/engine/security/protect-access/). Recheck exact-version documentation when implementing.
+
+## Phase 02.11 findings and unresolved security gates
+
+- **Verified observation (file inspection, 2026-12-21):** `.env.example` contains a non-placeholder database password. Its provenance/use is unknown. Do not reproduce it. **DO IT YOURSELF:** before template reuse/deployment, replace it with a placeholder, determine exposure and rotate any credential that used it. Acceptance: clean tracked template and remediation evidence without secret values. Template and operational changes are outside this documentation-only task.
+- **Verified observation:** template names `PIPESENTINEL_PORT`, `PIPESENTINEL_HOST`, `PIPESENTINEL_LOG_LEVEL` and prefixed pool settings differ from settings fields `PORT`, `HOST`, `LOG_LEVEL`, `DB_POOL_SIZE`, `DB_MAX_OVERFLOW`; no prefix is configured for these fields. Settings are not wired into the health entrypoint. Port 8100 is a settings default, not a verified listener.
+- **Verified observation:** bootstrap grants default SELECT/INSERT/UPDATE on future migrator-owned `app` tables. These need per-table review before credential-verifier and append-only audit tables exist. Role separation and NOBYPASSRLS declarations do not establish tenant isolation.
+- **Open decisions:** OIDC provider/token validation, sessions/CSRF/logout; bootstrap and identity linking; narrow pre-context identity/key lookup; platform support access; owner continuity and user suspension under concurrency; credential revocation boundary and inactive-pipeline handling of accepted work; RLS context/read/write policies and privileged bypass; worker discovery; sensitive-table grants and maintenance/deletion roles; audit schema/integrity, retention/holds, quotas and recovery.
+- **Missing evidence:** authorization, scoped ingestion and RLS negative tests across sibling workspaces, organizations, commit/rollback/errors and reused connections. Shared/public deployment remains blocked until these and operational gates pass.

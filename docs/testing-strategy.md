@@ -1,6 +1,6 @@
 # Testing, evaluation and quality strategy
 
-Status: proposed strategy and targets only; no application tests, compatibility checks, scans or benchmarks have run. Reviewed 2026-12-09. Acceptance IDs are defined in [product requirements](product-requirements.md).
+Status: proposed domain/security strategy and targets. Health/configuration tests exist and earlier results are recorded in [development environment](development-environment.md), not rerun in Phase 02.11. No tenant-isolation, load or recovery verification is claimed. Reconciled 2026-12-21.
 
 ## Layers and responsibilities
 
@@ -60,3 +60,5 @@ AI evaluation covers root-cause ranking, evidence grounding, unsupported claims,
 ## Independent implementation workflow
 
 **LEARN FIRST:** understand what each layer can prove and what it cannot. **DO IT YOURSELF:** after authorization, write the failure checklist and one meaningful test before implementing its behavior; wait for review. **GUIDED SUPPORT:** ask for a focused hint before a complete solution. **REVIEW AND VERIFY:** record exact commands/outcomes, including failures and unrun checks. **INTERVIEW READY:** explain why test doubles cannot validate database locks or tenant RLS.
+
+SaaS acceptance must also cover ordinary members without workspace grants, viewer mutation denial, admin owner-management denial, concurrent last-owner changes, scoped producer grants/expiry/revocation, mismatched composite ownership, sensitive-table grants, narrow lookup/worker discovery and RLS context leakage across commit/rollback/errors/reused connections. See [database verification gates](database-design.md). These tests are missing, not passed.

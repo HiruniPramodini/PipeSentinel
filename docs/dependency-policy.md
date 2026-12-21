@@ -1,6 +1,6 @@
 # Runtime and dependency policy
 
-Status: uv is the preferred approved workflow candidate; runtime/package versions and compatibility remain unverified. Reviewed 2026-12-09. No `pyproject.toml`, lockfile, environment or dependency installation is created in Phase 01B.1.
+Status: uv workflow direction accepted; backend manifest/lock exist. Recorded runtime/package checks were not rerun in Phase 02.11. Optional combinations and full integration remain unverified. Reconciled 2026-12-21.
 
 ## Decision boundaries
 
@@ -48,3 +48,5 @@ Reference material reviewed in the preceding 2026-12-09 assessment (not re-execu
 ## Independent next step
 
 **LEARN FIRST:** explain PATH versus installation, environment versus runtime, constraint versus lock, and wheel versus source distribution. **DO IT YOURSELF:** after approval, perform a read-only inventory from the working Windows CMD session: executable paths/versions, Docker context and summarized resource usage, without exposing environment secrets or changing resources. Acceptance: record shell, commands, safe outputs and inaccessible items; explain the discrepancy without reinstalling or bypassing permissions. Submit results and wait for **REVIEW AND VERIFY** before creating an environment. Package installation is a later separately authorized task. **INTERVIEW READY:** explain why a successful solver and a lockfile still require integration tests.
+
+**Phase 02.11 status reconciliation (2026-12-21):** earlier statements about absent runtime selection/manifests/locks describe the original assessment. Backend manifest/lock, health/settings and infrastructure files now exist; environment and package/check results are previously recorded, not rerun here. See [current evidence](development-status.md). Database lifecycle/security integration and optional dependency combinations remain unverified. No installation or implementation is authorized.

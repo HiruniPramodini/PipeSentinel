@@ -1,6 +1,6 @@
 # ADR 0002: Use a modular monolith backend
 
-Status: Accepted 2026-12-09 by project owner. Implementation status: documentation only.
+Status: Accepted 2026-12-09 by project owner. Decision remains accepted. Phase 02.11: minimal backend/infrastructure files exist; domain behavior remains unimplemented. See [development status](../development-status.md).
 
 ## Context and concept
 

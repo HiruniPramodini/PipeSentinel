@@ -4,9 +4,9 @@ Status: planned, reviewed 2026-12-09. No release is implemented. Estimates assum
 
 ## Foundation and early delivery
 
-Phase 01A established the fourteen original foundation files. Phase 01B performed read-only assessment. Current Phase 01B.1 authorizes documentation refinements and distinct production-foundation documents/ADRs only. Compatibility execution and implementation are not authorized. Stop after documentation review and wait for approval.
+Phase 01A established the fourteen original foundation files. Phase 01B performed read-only assessment. Current Phase 02.11 authorizes SaaS architecture documentation reconciliation only. Phase 01B.1 is historical. Compatibility execution and implementation are not authorized. Stop after documentation review and wait for approval.
 
-The next proposed phase is an owner-led environment inventory and compatibility exercise: Python 3.13 leads, 3.12 is fallback, uv is preferred, and PostgreSQL 18 is a candidate. Do not reinstall Python/Docker or bypass permissions. Preserve existing Docker resources. Runtime ADR acceptance requires actual verification and a recorded decision. Every significant practical task follows the independent learning policy in [AGENTS.md](../AGENTS.md); the owner attempts implementation before complete solutions are supplied.
+The original environment inventory plan is historical; current files and recorded checkpoint results are summarized in [development status](development-status.md). The historical compatibility direction was: Python 3.13 leads, 3.12 is fallback, uv is preferred, and PostgreSQL 18 is a candidate. Do not reinstall Python/Docker or bypass permissions. Preserve existing Docker resources. Runtime ADR acceptance requires actual verification and a recorded decision. Every significant practical task follows the independent learning policy in [AGENTS.md](../AGENTS.md); the owner attempts implementation before complete solutions are supplied.
 
 **Provisional v0.1 target: approximately one to two weeks of authorized practical work.** This is an aggressive target, not a guaranteed deadline. It depends on access, owner learning time and a narrow scope without Airflow, ML training, experiments or a broad UI. Re-estimate after environment verification; do not skip correctness or independent learning to meet it.
 
@@ -47,7 +47,7 @@ Acceptance IDs are defined in [product requirements](product-requirements.md); b
 6. Complete frontend, organization/authorization and integration workflows before shared deployment.
 7. Measure recovery, security, performance and retention behavior before a public release claim.
 
-Airflow integration is optional demonstration work after the producer contract works, tentatively v0.2-v0.4 depending on resources. It is not a v0.1 dependency. CI is planned from v0.1; no workflow exists during Phase 01B.1. Authentication/tenant boundaries start in v0.1 even though complete organization workflows are v0.7.
+Airflow integration is optional demonstration work after the producer contract works, tentatively v0.2-v0.4 depending on resources. It is not a v0.1 dependency. CI is planned from v0.1; no workflow is present at this review. Authentication/tenant boundaries start in v0.1 even though complete organization workflows are v0.7.
 
 ## Risks and scope controls
 
@@ -64,3 +64,11 @@ Airflow integration is optional demonstration work after the producer contract w
 ## Beyond v1.0
 
 v2.0 proposes streaming, measured scaling and carefully scoped automated remediation governed by explicit human-approved policies. Approval must identify the action, scope, conditions, expiry and revocation path; require audit, rollback and safety evaluation. It is not current authorization. Microservices, Kafka, Redis, Celery and Kubernetes require measured justification. Seasonal/multivariate research and additional standards adapters remain separately prioritized possibilities.
+
+## Phase 02.11 and next authorization gate
+
+**Verified observations:** backend health/settings/tests, manifest/lock and local PostgreSQL infrastructure files exist. **Recorded evidence:** earlier environment/test results are retained, not rerun. **Proposal:** [ADR 0008](adr/0008-organization-saas-model.md) reconciles the Phase 02.10 organization/workspace design; approval remains pending.
+
+v0.7 denotes complete organization UX/lifecycle workflows, not deferral of foundational authorization. RLS/isolation and operational gates precede any shared deployment regardless of version. The earlier 1-2 week v0.1 estimate is historical and needs re-estimation for this security scope.
+
+**DO IT YOURSELF:** after explicit implementation authorization, submit the action matrix and negative-test plan before persistence/security implementation. Acceptance: cover all roles/actions, sibling workspaces, cross-organization links, absent context, revocation, owner concurrency and pooled transaction reuse. Wait for review. No implementation is authorized by this documentation phase.

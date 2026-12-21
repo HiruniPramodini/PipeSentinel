@@ -10,7 +10,7 @@ A tenant is an organization's ownership/isolation boundary. Adding it after reco
 
 Use explicit non-null tenant ownership, scoped identities/uniqueness, cross-tenant-safe references and mandatory authenticated context in services, persistence, jobs and evidence reads. Classify platform-global records explicitly. Derive context from verified credentials, not arbitrary caller fields. A bootstrap workspace is not an authorization bypass.
 
-v0.1 uses local management authentication and scoped producer credentials. Full OIDC, memberships, RBAC and complete isolation gates arrive in v0.7. PostgreSQL RLS is a proposed defense-in-depth mechanism requiring implementation review/tests, not a completed guarantee. No public/shared deployment before applicable security gates pass. See [security model](../security-model.md).
+Earlier v0.1 local management authentication is an unresolved bootstrap proposal, not implemented behavior. [ADR 0008](0008-organization-saas-model.md) proposes organization ownership, workspace grants and scoped producer credentials. v0.7 covers richer identity/organization workflows; foundational authorization and shared-deployment gates cannot wait for that milestone. PostgreSQL RLS is a proposed defense-in-depth mechanism requiring implementation review/tests, not a completed guarantee. No public/shared deployment before applicable security gates pass. See [security model](../security-model.md).
 
 ## Industry use, alternatives and fit
 

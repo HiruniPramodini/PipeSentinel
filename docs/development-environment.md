@@ -7,15 +7,15 @@ This document preserves the original Phase 01A and Phase 01B development environ
 
 The initial observations, restrictions, proposed decisions, and unverified assumptions describe the project at the time of that assessment. They must not be interpreted as the current implementation status.
 
-Subsequent owner-authorized implementation has established the Python runtime, dependency management workflow, PostgreSQL infrastructure, database access controls, application configuration, and automated testing foundation.
+Previously recorded checkpoint narrative reports that subsequent owner-authorized implementation established the Python runtime, dependency management workflow, PostgreSQL infrastructure, database access controls, application configuration, and automated testing foundation.
 
-Refer to the Current Development Environment and Implementation Status section for the latest verified implementation results.
+Refer to [development status](development-status.md) for the Phase 02.11 evidence boundary. Results below are previously recorded checkpoint claims, not independently rerun verification in this review.
 
 ## Current Development Environment and Implementation Status
 
 The following information supersedes outdated implementation-status statements in the initial environment assessment while preserving the original observations as historical evidence.
 
-### Verified Development Environment
+### Previously recorded development environment (not rerun)
 
 | Component | Version / Configuration | Status |
 |---|---|---|
@@ -215,7 +215,7 @@ backend/tests/test_config.py
 
 The tests use dummy database URLs, temporary environment files, and isolated environment variables. They do not require a running PostgreSQL instance.
 
-### Verified Quality Results
+### Previously recorded quality results (not rerun)
 
 | Quality Check | Result |
 |---|---|
@@ -267,7 +267,7 @@ Additional outstanding verification includes:
 
 ## Next Implementation Phase
 
-The next authorized development slice focuses on establishing the application database layer.
+The previously proposed next slice concerns the application database layer. Phase 02.11 authorizes documentation only; no item below is currently authorized for implementation.
 
 Planned implementation sequence:
 
@@ -280,6 +280,11 @@ Planned implementation sequence:
 7. Alembic database migrations.
 8. Pipeline registry REST APIs.
 
-The owner-led independent implementation policy remains applicable. Each major component should be understood, implemented, tested, reviewed, and committed separately.
+The owner-led independent implementation policy remains applicable. Each major component should be understood, implemented, tested, reviewed separately; commits require explicit authorization.
 
 No production deployment, production performance, or complete platform functionality is claimed at this stage.
+## Phase 02.11 file review (2026-12-21)
+
+**Verified observations:** health endpoint, settings/test files, dependency manifest/lock and Compose/bootstrap are present. **Unverified in this review:** installed runtime/package versions, live services, connectivity, prior test counts/timings and permission-test outcomes. No tests/services/migrations were executed. Historical assessment claims do not override this boundary.
+
+API settings default to 8100; Compose publishes host 55432 to PostgreSQL container 5432. Settings are not wired into the health entrypoint. See [security findings](security-model.md) for template naming/secret issues and default-grant limitations. SQLAlchemy lifecycle, tenant tables, authentication/authorization, scoped ingestion and RLS are missing.

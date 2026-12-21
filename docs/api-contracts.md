@@ -50,3 +50,7 @@ Proposed local body cap: 64 KiB per event; baseline benchmark payload: 1 KiB. Ba
 Contract tests cover schemas/OpenAPI, credential scope, all failure responses, identical/conflicting retries, tenant collisions, reordered/late events and retry-attempt transitions. Database integration tests prove atomic enqueue and durable receipt recovery.
 
 **LEARN FIRST:** HTTP success, durable acceptance and completed processing are separate states. **DO IT YOURSELF:** when implementation is authorized, specify a small run-event state table and request/response examples, then implement the first contract tests independently. **INTERVIEW READY:** explain how a producer should retry after a timeout without knowing whether commit occurred.
+
+## Phase 02.11 SaaS contract reconciliation
+
+**Proposal:** `organization_id` is canonical tenant ownership; workspace/resource IDs are selectors checked against verified context. Human OIDC membership/grants and producer authentication are separate flows. Producers receive explicit pipeline `observations:write` scopes within one organization/workspace. Human roles do not implicitly ingest. Missing/inactive grants, expiry, revocation and suspended/inactive resources deny access. See [database design](database-design.md) for the proposed role/action matrix. API routes and payloads remain unimplemented; source identity and deduplication namespaces must be reconciled with the workspace-scoped pipeline external ID before contract freeze.

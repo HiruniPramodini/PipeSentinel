@@ -5,7 +5,7 @@
 
 PipeSentinel is a planned production-oriented reliability platform for organizations operating data and machine learning pipelines. It will connect existing pipelines through a REST API and Python SDK, monitor reliability, investigate incidents using verifiable evidence, and manage human-approved recovery workflows. Self-hosted deployment is the initial direction; hosted SaaS is a potential future deployment model.
 
-**Current status: Phase 01B.1 documentation refinement. No application, SDK, detectors, dashboard, deployment configuration, or CI workflow is implemented. No compatibility tests or benchmarks have been run. No production-readiness claim is made.** The title describes the intended product; AI investigation is planned for v0.5.
+**Current status: Phase 02.11, documentation reconciliation only.** File inspection confirms a minimal health endpoint, settings, tests, dependency files and local PostgreSQL infrastructure. Previously recorded checks were not rerun. Organization tables, authentication, workspace permissions, scoped producer ingestion and RLS remain proposed and unimplemented. Tenant isolation is not established. No product release or production-readiness claim is made. AI investigation remains planned for v0.5.
 
 ## Intended users and approach
 
@@ -16,7 +16,7 @@ The owner is the primary developer. Significant practical work follows **LEARN F
 Accepted direction:
 
 - Monorepo with a modular monolith backend.
-- FastAPI, PostgreSQL, SQLAlchemy, and Alembic; exact versions remain unselected.
+- FastAPI, PostgreSQL, SQLAlchemy, and Alembic; dependency files exist; end-to-end database integration remains unverified.
 - Batch-first checks and a database-backed background work queue.
 - Deterministic detection and statistical baselines before AI investigation.
 - Explicit integration contracts and domain-independent platform modules.
@@ -24,7 +24,7 @@ Accepted direction:
 - Local-first, single-operator initial deployment; future organization workflows and human-approved remediation.
 - A separate synthetic retail demand forecasting demonstration; optional, isolated Airflow.
 
-Python 3.13 is the leading compatibility candidate; 3.12 is the fallback. uv is the preferred dependency-workflow candidate and PostgreSQL 18 is the database candidate. Exact runtime and dependency versions remain provisional until verification. Preserve the existing Windows Python installation. React/TypeScript, Pandas/Pandera, SciPy/scikit-learn/XGBoost, MLflow, and LangGraph/Gemini remain candidates for later milestones, not verified combinations. See [dependency policy](docs/dependency-policy.md).
+Python 3.13 is the leading compatibility candidate; 3.12 is the fallback. uv is the preferred dependency-workflow candidate and PostgreSQL 18 is the database candidate. Current version/checkpoint records are in the development environment document; they were not rerun in this review. Future combinations require their own verification. Preserve the existing Windows Python installation. React/TypeScript, Pandas/Pandera, SciPy/scikit-learn/XGBoost, MLflow, and LangGraph/Gemini remain candidates for later milestones, not verified combinations. See [dependency policy](docs/dependency-policy.md).
 
 ## Planned releases
 
@@ -49,7 +49,7 @@ An initial working v0.1 in approximately one to two weeks is a **provisional tar
 1. [Product requirements](docs/product-requirements.md): problems, scope, release gates, and measurable acceptance targets.
 2. [System architecture](docs/system-architecture.md): boundaries, evidence flow, queue, persistence, and responsibilities.
 3. [ML design](docs/ml-design.md): experiment methodology, baselines, evaluation, and limitations.
-4. [Development environment](docs/development-environment.md): observations, access limitations, and Phase 01B plan.
+4. [Development environment](docs/development-environment.md): file evidence, recorded checkpoints and remaining verification.
 5. [Competitive analysis](docs/competitive-analysis.md): source-backed engineering inspiration and limits of comparison.
 6. [Architecture decisions](docs/adr/0001-monorepo.md): monorepo, [modular monolith](docs/adr/0002-modular-monolith.md), [runtime](docs/adr/0003-python-runtime.md), and [batch-first](docs/adr/0004-batch-first.md).
 7. [Contributor and agent guidance](AGENTS.md): scope, engineering discipline, and mentoring expectations.
@@ -58,7 +58,7 @@ An initial working v0.1 in approximately one to two weeks is a **provisional tar
 
 ## Repository structure
 
-Today the repository contains documentation, `.gitignore`, and a configuration example. The target structure below is a plan; application directories are intentionally absent.
+The repository contains backend health/configuration code, tests, dependency files and local PostgreSQL infrastructure as well as documentation. The broader structure below remains a target, not a feature inventory.
 
 ```text
 backend/                      API, application modules, migrations, backend tests
@@ -79,10 +79,12 @@ The platform must not depend on retail code. Experiments inform decisions but ar
 
 ## Getting started
 
-There is no runnable quick start yet. Read the environment assessment before making setup changes. `.env.example` documents intended names only and is not consumed by an application. Phase 01B.1 authorizes documentation only; setup and implementation require the next explicit approval and the independent learning workflow.
+There is no complete product quick start yet. Settings can load a root `.env`, and Compose uses environment substitutions. The template has known secret-hygiene and naming issues recorded in the [security model](docs/security-model.md); it is not a validated setup guide. Phase 02.11 authorizes documentation only. Further setup and implementation require explicit approval and the independent learning workflow.
 
 ## License and project claims
 
 Apache-2.0 is the preferred license candidate. No `LICENSE` file has been added and no license grant should be assumed from this preference. License selection and third-party notices require review before public release.
 
 PipeSentinel is inspired by engineering concepts from Monte Carlo, Arize AI, Evidently, MLflow, OpenTelemetry, and OpenLineage. It is not affiliated with those projects or vendors, does not copy proprietary implementations, and makes no verified competitive performance claim.
+
+Proposed organization-based SaaS ownership and workspace permissions: [database design](docs/database-design.md), [ADR 0008](docs/adr/0008-organization-saas-model.md) and [development status](docs/development-status.md). Initial operation remains local; hosted/shared access is gated on security evidence.

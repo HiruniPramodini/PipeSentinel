@@ -1,6 +1,6 @@
 # ADR 0005: Prefer uv for dependency evaluation and reproducible environments
 
-Status: Accepted 2026-12-09 as the owner's preferred workflow direction. Tool version, manifests, locks and compatibility are unverified; adoption execution is pending. No installation is authorized by this ADR.
+Status: Accepted 2026-12-09 as workflow direction. Manifest/lock files now exist; recorded adoption checks were not rerun in Phase 02.11. No installation is authorized.
 
 ## Context and concept
 
@@ -19,3 +19,5 @@ Benefits are consistency and reviewable locks. Limitations include tool-specific
 ## Verification and revisit
 
 The owner performs authorized resolution/import/integration checks under the learning policy. Keep Python ADR Proposed until evidence exists. Reconsider uv if platform, security, maintenance or interoperability requirements justify another workflow; do not create conflicting lock sources.
+
+**Phase 02.11 status reconciliation (2026-12-21):** earlier statements about absent runtime selection/manifests/locks describe the original assessment. Backend manifest/lock, health/settings and infrastructure files now exist; environment and package/check results are previously recorded, not rerun here. See [current evidence](../development-status.md). Database lifecycle/security integration and optional dependency combinations remain unverified. No installation or implementation is authorized.

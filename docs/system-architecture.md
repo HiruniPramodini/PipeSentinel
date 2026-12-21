@@ -1,6 +1,6 @@
 # System architecture
 
-Status: accepted architectural direction with proposed implementation details. Reviewed 2026-12-09. Nothing in this design is implemented yet.
+Status: accepted modular-monolith, batch-first and tenant-aware direction; SaaS details proposed. Reconciled 2026-12-21, Phase 02.11. Health/settings and infrastructure files exist; domain processing and isolation remain unimplemented. See [development status](development-status.md).
 
 ## Boundaries and deployment
 
@@ -31,7 +31,7 @@ The SDK is a convenience client, not the source of truth for validation. Produce
 
 | Module | Responsibilities and owned records | Does not own |
 |---|---|---|
-| Identity/workspaces | Tenant identity, local operator boundary initially; future organizations, memberships, roles and OIDC mapping | Permission inferred from caller-supplied tenant IDs |
+| Identity/workspaces | Proposed organizations, global users/OIDC identities, memberships and workspace grants; bootstrap identity unresolved | Permission inferred from caller-supplied tenant IDs |
 | Integrations | Scoped producer credential lifecycle and source ownership; future connector/destination configuration | Unrestricted secret disclosure or arbitrary outbound access |
 | Registry/lineage | Asset identity, pipeline/dataset/model metadata, ownership, declared dependency edges | Pipeline scheduling or inferred causality |
 | Ingestion | Contract versions, observation provenance, deduplication, validation outcomes | Statistical interpretation |
@@ -92,3 +92,11 @@ Use scoped Compose project resources when authorized; do not attach unrelated vo
 Operational signals should include ingestion failures, queue age, lease recovery, check duration/errors, incident volume, and AI request outcomes. A health endpoint alone is insufficient: distinguish process liveness from dependency readiness. Instrumentation and resource limits are planned, not measured.
 
 See [environment assessment](development-environment.md), [acceptance criteria](product-requirements.md), [ML design](ml-design.md), [testing strategy](testing-strategy.md), and [dependency policy](dependency-policy.md). No architecture diagram or accepted ADR is proof that these controls are implemented.
+
+## Proposed organization-based SaaS boundary
+
+See [database design](database-design.md) and [ADR 0008](adr/0008-organization-saas-model.md). One organization is the tenant; `organization_id` is canonical ownership. A workspace belongs to exactly one organization. Use a shared PostgreSQL database and shared `app` schema, scoped uniqueness and composite ownership references. Global users and verified issuer/subject identities are explicitly separate from tenant-owned records.
+
+Owners/admins have organization-wide access subject to lifecycle/action rules; admins cannot manage owners. Ordinary organization members need explicit workspace operator/viewer grants. Revoked memberships override grants. Producer credentials are separate machine principals in one organization/workspace with explicit pipeline `observations:write` grants; human management roles do not grant ingestion.
+
+Resolve trusted context from verified identity/credential, then check action and resource ownership. Carry context through services, persistence, work items and evidence/artifact access. Planned transaction-local RLS must protect reads/writes alongside application workspace checks and composite constraints. Organization-only filtering cannot enforce sibling-workspace permissions. Global lookup, worker discovery and maintenance require narrow access paths. No tenant tables, authorization subsystem, scoped ingestion or RLS policies are implemented. A bootstrap workspace is not a bypass.

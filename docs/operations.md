@@ -1,6 +1,6 @@
 # Operations and deployment requirements
 
-Status: planned requirements and proposed defaults, not deployed configuration or an executable runbook. Reviewed 2026-12-09. No services, backups, restores or load tests have been run. Operational changes require explicit authorization and owner-led implementation.
+Status: planned operations requirements. Local Compose/bootstrap files exist and earlier connectivity results are recorded, not rerun here. Backups, restores and load tests remain unverified. Reconciled 2026-12-21; operational changes require separate authorization.
 
 ## Deployment boundaries
 
@@ -8,7 +8,7 @@ Start with local API, worker and PostgreSQL; API/worker share a release image bu
 
 Project-scoped names: propose `pipesentinel-dev` and separate `pipesentinel-test`. Do not attach existing volumes/networks or use global cleanup. No fixed global container names, privileged mode or Docker socket mounts. Never change another project's containers, images, networks or volumes. Do not bypass inaccessible executables or permissions.
 
-Proposed local host ports: API `127.0.0.1:8000`, frontend `127.0.0.1:5173`, database `127.0.0.1:55432`, optional test database `127.0.0.1:55433`. Availability is unverified. Prefer no published database port for container-only clients; use service DNS internally. Container application binding and host publication are separate settings.
+Canonical defaults: API settings `127.0.0.1:8100` (not wired into the health entrypoint); Compose database `127.0.0.1:55432` maps to container `5432`. Frontend `127.0.0.1:5173` and isolated test database `127.0.0.1:55433` remain proposed. Listener availability is unverified. Port 8000 is not the project API default. Prefer no published database port for container-only clients; use service DNS internally. Container application binding and host publication are separate settings.
 
 Proposed memory budgets: PostgreSQL 768 MiB, API 384 MiB, worker 384 MiB, optional frontend 512 MiB. These are hypotheses, not measured minimums. The owner reports about 7.61 GiB Docker allocation; available headroom is unknown. Measure CPU, memory, disk and existing usage read-only before provisioning. Keep build/test headroom and profile heavy experiments separately.
 

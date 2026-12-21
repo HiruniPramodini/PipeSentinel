@@ -1,6 +1,6 @@
 # ADR 0006: Start with synchronous SQLAlchemy and Psycopg
 
-Status: Accepted 2026-12-09 for access architecture. Exact versions, connection settings, schemas and implementation remain unverified.
+Status: Accepted 2026-12-09 for access architecture. Settings and diagnostic files exist; SQLAlchemy session/pool/transaction integration remains missing. Recorded dependency checks were not rerun.
 
 ## Context and concept
 
@@ -19,3 +19,5 @@ Advantages are fewer concurrency concepts and a clear owner learning path. Limit
 ## Verification and revisit
 
 Owner-led tests cover rollback, pooled lifecycle, concurrent idempotency, atomic enqueue, short claims and stale completion against real PostgreSQL. Measure threadpool/pool waits and latency. Revisit if measured I/O concurrency is the bottleneck and async offers a justified benefit; preserve contracts.
+
+**Phase 02.11 status reconciliation (2026-12-21):** earlier statements about absent runtime selection/manifests/locks describe the original assessment. Backend manifest/lock, health/settings and infrastructure files now exist; environment and package/check results are previously recorded, not rerun here. See [current evidence](../development-status.md). Database lifecycle/security integration and optional dependency combinations remain unverified. No installation or implementation is authorized.

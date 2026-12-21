@@ -81,3 +81,5 @@ Persist metadata, profiles, findings, and audit events with tenant ownership. Av
 Through v1.0 there is no streaming-first architecture, unjustified Kubernetes, feature store, full orchestration replacement, automatic root-cause proof, autonomous repair, universal connectors, or competitive superiority claim. Streaming/scaling and approved automation are proposed v2.0 directions requiring new requirements. A successful synthetic demonstration establishes correctness for documented scenarios, not general industrial reliability.
 
 See [ML design](ml-design.md) for evaluation definitions and [roadmap](roadmap.md) for scheduling assumptions.
+
+**Phase 02.11 clarification:** v0.7 is the complete organization-management milestone; the organization/workspace ownership model and authorization are foundation requirements before shared access. Proposed roles/scopes follow [database design](database-design.md); none is implemented. Hosted SaaS is a proposed deployment model, not a supported service. Minimal health/settings code does not satisfy product acceptance gates.

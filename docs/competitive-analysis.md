@@ -1,6 +1,6 @@
 # Engineering references and competitive context
 
-Status: limited desk research, reviewed 2026-12-09. This is not a hands-on product benchmark, exhaustive feature matrix, or procurement recommendation. Vendor documentation is evidence of documented capabilities, not independently measured performance. PipeSentinel currently has no implemented capabilities to compare.
+Status: limited desk research, reviewed 2026-12-09. This is not a hands-on product benchmark, exhaustive feature matrix, or procurement recommendation. Vendor documentation is evidence of documented capabilities, not independently measured performance. PipeSentinel has minimal health/configuration infrastructure but no implemented reliability capabilities to benchmark against these products.
 
 ## Reference concepts
 

@@ -2,7 +2,7 @@
 
 ## Current phase and authorization
 
-Current phase: **01B.1, documentation refinement only**. Updating foundation documents and adding distinct security, API, testing, operations, dependency-policy documents and ADRs is authorized. Do not create application code, `pyproject.toml`, lockfiles, database schemas, Compose files, or empty application directories. Do not install runtimes/tools/dependencies, start services, change global settings, bypass execution permissions, commit, or push. Stop after the documentation review and wait for explicit approval of the next scope. The repository already has commits and a remote; their existence grants no permission to publish changes.
+Current phase: **02.11, SaaS architecture documentation reconciliation only**. The historical 01B.1 label is superseded; existing implementation files grant no additional implementation permission. Updating foundation documents and adding distinct security, API, testing, operations, dependency-policy documents and ADRs is authorized. Do not create application code, `pyproject.toml`, lockfiles, database schemas, Compose files, or empty application directories. Do not install runtimes/tools/dependencies, start services, change global settings, bypass execution permissions, commit, or push. Stop after the documentation review and wait for explicit approval of the next scope. The repository already has commits and a remote; their existence grants no permission to publish changes.
 
 Preserve the existing Windows Python 3.13 and Docker installations. Do not modify existing Docker containers, images, networks, or volumes belonging to any project. Future PipeSentinel resource operations must be explicitly scoped and authorized. Never use global Docker cleanup commands.
 
