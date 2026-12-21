@@ -1,6 +1,6 @@
 # Testing, evaluation and quality strategy
 
-Status: proposed domain/security strategy and targets. Health/configuration tests exist and earlier results are recorded in [development environment](development-environment.md), not rerun in Phase 02.11. No tenant-isolation, load or recovery verification is claimed. Reconciled 2026-12-21.
+Status: proposed broader strategy with executed Phase 02 evidence: final suite 109 passed, zero skipped, including all 26 PostgreSQL cases. Phase 03 authorization/RLS and load/recovery targets remain unverified. See [review](phase02-review.md).
 
 ## Layers and responsibilities
 
@@ -62,3 +62,13 @@ AI evaluation covers root-cause ranking, evidence grounding, unsupported claims,
 **LEARN FIRST:** understand what each layer can prove and what it cannot. **DO IT YOURSELF:** after authorization, write the failure checklist and one meaningful test before implementing its behavior; wait for review. **GUIDED SUPPORT:** ask for a focused hint before a complete solution. **REVIEW AND VERIFY:** record exact commands/outcomes, including failures and unrun checks. **INTERVIEW READY:** explain why test doubles cannot validate database locks or tenant RLS.
 
 SaaS acceptance must also cover ordinary members without workspace grants, viewer mutation denial, admin owner-management denial, concurrent last-owner changes, scoped producer grants/expiry/revocation, mismatched composite ownership, sensitive-table grants, narrow lookup/worker discovery and RLS context leakage across commit/rollback/errors/reused connections. See [database verification gates](database-design.md). These tests are missing, not passed.
+
+## Phase 02 executed evidence
+
+Final full suite: **109 passed, no skips, one existing Starlette/HTTPX deprecation warning**. All **26 PostgreSQL cases** ran against `pipesentinel_test`; no SQLite substitution was used. They cover actual migration/schema comparison (including Alembic check), commit/rollback/cleanup, ownership and scope constraints, representative CHECK/unique failures, verifier access, restricted runtime privileges and empty-table roundtrip. Earlier 26-skip checkpoints are historical, not the current result.
+
+Unit/offline tests isolate both runtime and migration settings and verify alias conflicts/source precedence, lifecycle, dependencies, readiness success/failure, redaction, target rejection and frozen SQL. Regression tests prevent the canonical-versus-stale migration-key discrepancy. Integration fixtures override both migration aliases and restore them after the run.
+
+The runner privately supplies the explicit three test variables from [operations](operations.md). It cannot select normal development; it requires matching local targets/roles, no query overrides and exact consent. Existing rows/unexpected tables stop testing. Downgrade locks domain tables and refuses any rows before dropping empty test tables; it never removes a database or touches development. In-process API readiness was checked separately against the migrated development runtime role.
+
+Ruff/mypy/offline compatibility/lock checks pass as recorded in the [report](phase02-review.md). No test count establishes exhaustive concurrency, security, load or recovery verification. Phase 03 authentication/RBAC/RLS tests remain future work.

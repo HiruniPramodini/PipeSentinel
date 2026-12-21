@@ -5,7 +5,7 @@
 
 PipeSentinel is a planned production-oriented reliability platform for organizations operating data and machine learning pipelines. It will connect existing pipelines through a REST API and Python SDK, monitor reliability, investigate incidents using verifiable evidence, and manage human-approved recovery workflows. Self-hosted deployment is the initial direction; hosted SaaS is a potential future deployment model.
 
-**Current status: Phase 02.11, documentation reconciliation only.** File inspection confirms a minimal health endpoint, settings, tests, dependency files and local PostgreSQL infrastructure. Previously recorded checks were not rerun. Organization tables, authentication, workspace permissions, scoped producer ingestion and RLS remain proposed and unimplemented. Tenant isolation is not established. No product release or production-readiness claim is made. AI investigation remains planned for v0.5.
+**Current status: Phase 02 foundation verified locally; awaiting owner completion review.** Both development and isolated test databases are at `0001_foundation` with nine ORM tables plus Alembic version state. The complete suite passes **109 tests**, including all **26 PostgreSQL integration cases**, with no skips. Engine/session lifecycle, liveness/readiness and restricted current table grants are verified within this local scope. Authentication, RBAC and RLS remain unimplemented; tenant isolation and production readiness are not established. See the [Phase 02 review](docs/phase02-review.md). Phase 03 has not begun.
 
 ## Intended users and approach
 
@@ -16,7 +16,7 @@ The owner is the primary developer. Significant practical work follows **LEARN F
 Accepted direction:
 
 - Monorepo with a modular monolith backend.
-- FastAPI, PostgreSQL, SQLAlchemy, and Alembic; dependency files exist; end-to-end database integration remains unverified.
+- FastAPI, PostgreSQL, SQLAlchemy, and Alembic; dependency files and local PostgreSQL integration are verified for the current foundation.
 - Batch-first checks and a database-backed background work queue.
 - Deterministic detection and statistical baselines before AI investigation.
 - Explicit integration contracts and domain-independent platform modules.
@@ -24,7 +24,7 @@ Accepted direction:
 - Local-first, single-operator initial deployment; future organization workflows and human-approved remediation.
 - A separate synthetic retail demand forecasting demonstration; optional, isolated Airflow.
 
-Python 3.13 is the leading compatibility candidate; 3.12 is the fallback. uv is the preferred dependency-workflow candidate and PostgreSQL 18 is the database candidate. Current version/checkpoint records are in the development environment document; they were not rerun in this review. Future combinations require their own verification. Preserve the existing Windows Python installation. React/TypeScript, Pandas/Pandera, SciPy/scikit-learn/XGBoost, MLflow, and LangGraph/Gemini remain candidates for later milestones, not verified combinations. See [dependency policy](docs/dependency-policy.md).
+The project retains Python 3.13; current checks ran on 3.13.18. Python 3.12 remains a fallback requiring separate verification. uv manages the existing backend environment; local PostgreSQL 18 infrastructure is present. Current executed checks are in the Phase 02 review; historical checkpoints remain in the environment document. Future combinations require their own verification. Preserve the existing Windows Python installation. React/TypeScript, Pandas/Pandera, SciPy/scikit-learn/XGBoost, MLflow, and LangGraph/Gemini remain candidates for later milestones, not verified combinations. See [dependency policy](docs/dependency-policy.md).
 
 ## Planned releases
 
@@ -79,7 +79,9 @@ The platform must not depend on retail code. Experiments inform decisions but ar
 
 ## Getting started
 
-There is no complete product quick start yet. Settings can load a root `.env`, and Compose uses environment substitutions. The template has known secret-hygiene and naming issues recorded in the [security model](docs/security-model.md); it is not a validated setup guide. Phase 02.11 authorizes documentation only. Further setup and implementation require explicit approval and the independent learning workflow.
+There is no complete product quick start. The template contains placeholders; root `.env` remains ignored and unchanged. Canonical database keys are `PIPESENTINEL_DATABASE_URL` and `PIPESENTINEL_MIGRATION_DATABASE_URL`, with bare legacy aliases retained. Same-source canonical keys win; process environment still overrides dotenv. Alembic and the test runner share the loader.
+
+From `backend`, a future authorized loopback launch can use `uv run --offline --no-sync uvicorn pipesentinel.api.main:app --app-dir src --host 127.0.0.1 --port 8100`. No network API server was started during verification. The native `python -m pipesentinel` runner needs an importable src package/PYTHONPATH; no editable install was performed. Read the [approved database scope](docs/phase02-database-approval.md) before operational changes; the setup database already exists and its creation script must not be blindly rerun. Stop at owner review before Phase 03.
 
 ## License and project claims
 

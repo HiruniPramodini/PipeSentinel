@@ -4,7 +4,7 @@ Status: planned, reviewed 2026-12-09. No release is implemented. Estimates assum
 
 ## Foundation and early delivery
 
-Phase 01A established the fourteen original foundation files. Phase 01B performed read-only assessment. Current Phase 02.11 authorizes SaaS architecture documentation reconciliation only. Phase 01B.1 is historical. Compatibility execution and implementation are not authorized. Stop after documentation review and wait for approval.
+Phase 01A established the fourteen original foundation files. Phase 01B performed read-only assessment. Historical Phase 02.11 authorized documentation reconciliation only. The approved Phase 02 foundation and database execution are now locally verified; the project is at owner completion review. Phase 03 remains unauthorized.
 
 The original environment inventory plan is historical; current files and recorded checkpoint results are summarized in [development status](development-status.md). The historical compatibility direction was: Python 3.13 leads, 3.12 is fallback, uv is preferred, and PostgreSQL 18 is a candidate. Do not reinstall Python/Docker or bypass permissions. Preserve existing Docker resources. Runtime ADR acceptance requires actual verification and a recorded decision. Every significant practical task follows the independent learning policy in [AGENTS.md](../AGENTS.md); the owner attempts implementation before complete solutions are supplied.
 
@@ -67,8 +67,16 @@ v2.0 proposes streaming, measured scaling and carefully scoped automated remedia
 
 ## Phase 02.11 and next authorization gate
 
-**Verified observations:** backend health/settings/tests, manifest/lock and local PostgreSQL infrastructure files exist. **Recorded evidence:** earlier environment/test results are retained, not rerun. **Proposal:** [ADR 0008](adr/0008-organization-saas-model.md) reconciles the Phase 02.10 organization/workspace design; approval remains pending.
+**Verified observations:** backend health/settings/tests, manifest/lock and local PostgreSQL infrastructure files exist. **Recorded evidence:** earlier environment/test results are retained, not rerun. At that historical checkpoint [ADR 0008](adr/0008-organization-saas-model.md) was proposed. Its nine-table persistence scope was subsequently owner-approved and verified; authorization/RLS decisions remain future work.
 
 v0.7 denotes complete organization UX/lifecycle workflows, not deferral of foundational authorization. RLS/isolation and operational gates precede any shared deployment regardless of version. The earlier 1-2 week v0.1 estimate is historical and needs re-estimation for this security scope.
 
 **DO IT YOURSELF:** after explicit implementation authorization, submit the action matrix and negative-test plan before persistence/security implementation. Acceptance: cover all roles/actions, sibling workspaces, cross-organization links, absent context, revocation, owner concurrency and pooled transaction reuse. Wait for review. No implementation is authorized by this documentation phase.
+
+## Current Phase 02 completion review
+
+The owner-approved foundation is implemented and locally verified: canonical/legacy settings, synchronous engine/session/lifespan/readiness, nine typed ORM models, reviewed migrations and restricted current table permissions. The approved `pipesentinel_test` setup and all 26 real PostgreSQL cases passed, including the empty-table roundtrip. Only then was development upgraded to `0001_foundation`; final schema/readiness verification passed. The final complete suite reports **109 passed, zero skipped**, plus one existing dependency warning. [Development status](development-status.md) and [complete review](phase02-review.md) contain actual evidence.
+
+The earlier authentication blocker was a canonical-versus-legacy migration-key discrepancy. No password resets, .env edits or permission weakening were used. A post-upgrade reflection check also required setting the migration connection search path before dialect initialization; the corrected check passes without new DDL.
+
+Phase 02 verification is complete within its local scope, pending owner acceptance. This is not v0.1 shipment, production readiness or tenant isolation. Stop before Phase 03. Proposed next approval should define OIDC/bootstrap, trusted context, organization/workspace authorization, last-owner concurrency, producer credential lifecycle, RLS/per-table grants and auditing. Existing development future-table default grants remain an explicitly gated issue; no unapproved change was made.

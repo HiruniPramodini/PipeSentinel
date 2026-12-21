@@ -1,6 +1,6 @@
 # REST API and telemetry contracts
 
-Status: versioned REST and telemetry contracts are Accepted architectural direction. All paths, field spelling, response codes and transition rules here are proposed, unimplemented and subject to contract review. Reviewed 2026-12-09.
+Status: versioned REST and telemetry contracts are Accepted architectural direction. Domain paths/fields/transitions remain proposed; `/health` and `/ready` are implemented as specified in the Phase 02 section below. Reviewed 2026-12-21.
 
 ## Why contracts matter
 
@@ -54,3 +54,7 @@ Contract tests cover schemas/OpenAPI, credential scope, all failure responses, i
 ## Phase 02.11 SaaS contract reconciliation
 
 **Proposal:** `organization_id` is canonical tenant ownership; workspace/resource IDs are selectors checked against verified context. Human OIDC membership/grants and producer authentication are separate flows. Producers receive explicit pipeline `observations:write` scopes within one organization/workspace. Human roles do not implicitly ingest. Missing/inactive grants, expiry, revocation and suspended/inactive resources deny access. See [database design](database-design.md) for the proposed role/action matrix. API routes and payloads remain unimplemented; source identity and deduplication namespaces must be reconciled with the workspace-scoped pipeline external ID before contract freeze.
+
+## Implemented Phase 02 process health contracts
+
+`GET /health` returns HTTP 200 with `{"status":"healthy","service":"pipesentinel-backend"}` independently of database reachability. `GET /ready` returns HTTP 200 with `{"status":"ready","service":"pipesentinel-backend"}` after `SELECT 1`, or HTTP 503 with `{"status":"not_ready","service":"pipesentinel-backend"}` if infrastructure is absent or SQLAlchemy reports failure. No exception/connection details are returned. These unversioned infrastructure routes are separate from proposed `/api/v1` domain contracts. Readiness proves connectivity only; schema, permissions and isolation are not assessed. No new domain API is implemented.

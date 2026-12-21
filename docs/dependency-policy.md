@@ -1,6 +1,6 @@
 # Runtime and dependency policy
 
-Status: uv workflow direction accepted; backend manifest/lock exist. Recorded runtime/package checks were not rerun in Phase 02.11. Optional combinations and full integration remain unverified. Reconciled 2026-12-21.
+Status: existing Python 3.13.18/uv 0.13.13 backend environment exercised in completed Phase 02 local checks; package compatibility and offline lock verification pass. Optional combinations remain unverified; no dependencies installed or lock contents changed.
 
 ## Decision boundaries
 
@@ -45,8 +45,10 @@ Use reviewed package indexes, hashes/lock integrity, credential redaction and pi
 
 Reference material reviewed in the preceding 2026-12-09 assessment (not re-executed compatibility evidence): [uv locking](https://docs.astral.sh/uv/concepts/projects/sync/), [uv CLI](https://docs.astral.sh/uv/reference/cli/), [pip-tools](https://pip-tools.pypa.io/en/stable/), [Poetry](https://python-poetry.org/docs/), [venv](https://docs.python.org/3/library/venv.html), [Python lifecycle](https://devguide.python.org/versions/), [PostgreSQL lifecycle](https://www.postgresql.org/support/versioning/). Exact versions must be rechecked during authorized evaluation.
 
-## Independent next step
+## Historical inventory learning exercise (not current setup authorization)
 
 **LEARN FIRST:** explain PATH versus installation, environment versus runtime, constraint versus lock, and wheel versus source distribution. **DO IT YOURSELF:** after approval, perform a read-only inventory from the working Windows CMD session: executable paths/versions, Docker context and summarized resource usage, without exposing environment secrets or changing resources. Acceptance: record shell, commands, safe outputs and inaccessible items; explain the discrepancy without reinstalling or bypassing permissions. Submit results and wait for **REVIEW AND VERIFY** before creating an environment. Package installation is a later separately authorized task. **INTERVIEW READY:** explain why a successful solver and a lockfile still require integration tests.
 
-**Phase 02.11 status reconciliation (2026-12-21):** earlier statements about absent runtime selection/manifests/locks describe the original assessment. Backend manifest/lock, health/settings and infrastructure files now exist; environment and package/check results are previously recorded, not rerun here. See [current evidence](development-status.md). Database lifecycle/security integration and optional dependency combinations remain unverified. No installation or implementation is authorized.
+**Historical Phase 02.11 note:** that documentation checkpoint did not rerun compatibility/integration checks. It is superseded by the executed [Phase 02 report](phase02-review.md): current local backend and PostgreSQL gates pass; optional combinations/security and production gates remain separate. Stop at owner review before Phase 03.
+
+**Current Phase 02 evidence:** existing Python 3.13.18 environment and uv 0.13.13 used without dependency installation or lock changes. `uv pip check` reports 38 compatible installed packages; `uv lock --check --offline` succeeds (39 resolved packages). No new runtime dependencies. See [Phase 02 review](phase02-review.md); these checks do not establish optional ML/AI compatibility.

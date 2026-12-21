@@ -1,6 +1,6 @@
 # ADR 0008: Proposed organization-based SaaS ownership and authorization
 
-Status: **Proposed**, 2026-12-21, Phase 02.11. Owner approval pending. Refines the accepted tenant-aware direction in [ADR 0007](0007-tenant-aware-architecture.md); does not supersede the accepted monorepo, modular-monolith, batch-first or synchronous-access decisions. No tenant isolation is implemented.
+Status: nine-table organization/shared-schema persistence direction accepted and locally verified in Phase 02. Both databases migrated to 0001_foundation. Authentication/workspace enforcement/RLS remain proposed Phase 03 work; tenant isolation is not implemented.
 
 ## Context and concept
 

@@ -1,6 +1,6 @@
 # ADR 0004: Use batch-first monitoring
 
-Status: Accepted 2026-12-09 by project owner. Decision remains accepted. Phase 02.11: minimal backend/infrastructure files exist; domain behavior remains unimplemented. See [development status](../development-status.md).
+Status: Accepted 2026-12-09 by project owner. Decision remains accepted. Phase 02: backend/database foundation locally verified; monitoring/ingestion domain behavior remains future work. See [development status](../development-status.md).
 
 ## Context and concept
 

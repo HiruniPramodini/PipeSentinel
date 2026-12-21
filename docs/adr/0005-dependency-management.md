@@ -1,6 +1,6 @@
 # ADR 0005: Prefer uv for dependency evaluation and reproducible environments
 
-Status: Accepted 2026-12-09 as workflow direction. Manifest/lock files now exist; recorded adoption checks were not rerun in Phase 02.11. No installation is authorized.
+Status: Accepted workflow direction; uv 0.13.13 package/lock checks rerun successfully for the existing backend environment in Phase 02. No installation or lock update occurred.
 
 ## Context and concept
 
@@ -8,7 +8,7 @@ Dependency management combines environment isolation, version resolution, lockin
 
 ## Decision and operation
 
-Prefer uv with standard project metadata and a committed lock per independently managed environment after evaluation. Pin the tool in automation, use locked synchronization, review upgrades and disable automatic runtime downloads when provisioning is not authorized. No manifest or lock exists yet. Exact ranges, build backend, uv version and runtime remain provisional. See [dependency policy](../dependency-policy.md).
+Prefer uv with standard project metadata and a committed lock per independently managed environment after evaluation. Pin the tool in automation, use locked synchronization, review upgrades and disable automatic runtime downloads when provisioning is not authorized. Backend manifest/lock now exist; uv 0.13.13 and Python 3.13.18 were exercised in the Phase 02 checkpoint. Optional combinations and build/distribution behavior remain unverified. See [dependency policy](../dependency-policy.md).
 
 ## Industry use, alternatives and fit
 
@@ -20,4 +20,4 @@ Benefits are consistency and reviewable locks. Limitations include tool-specific
 
 The owner performs authorized resolution/import/integration checks under the learning policy. Keep Python ADR Proposed until evidence exists. Reconsider uv if platform, security, maintenance or interoperability requirements justify another workflow; do not create conflicting lock sources.
 
-**Phase 02.11 status reconciliation (2026-12-21):** earlier statements about absent runtime selection/manifests/locks describe the original assessment. Backend manifest/lock, health/settings and infrastructure files now exist; environment and package/check results are previously recorded, not rerun here. See [current evidence](../development-status.md). Database lifecycle/security integration and optional dependency combinations remain unverified. No installation or implementation is authorized.
+**Historical Phase 02.11 note:** that documentation checkpoint did not rerun compatibility/integration checks. It is superseded by the executed [Phase 02 report](../phase02-review.md): current local backend and PostgreSQL gates pass; optional combinations/security and production gates remain separate. Stop at owner review before Phase 03.

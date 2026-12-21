@@ -1,6 +1,6 @@
 # Security model
 
-Status: accepted tenant-aware direction; organization/workspace model and controls are proposed and unimplemented. Reconciled 2026-12-21, Phase 02.11 documentation only. Tenant isolation is not established.
+Status: Phase 02 configuration/lifecycle/schema and restricted current table privileges verified locally. Authentication, authorization and RLS remain Phase 03 proposals; no tenant isolation is established. See [Phase 02 review](phase02-review.md).
 
 ## Purpose, threats and trust boundaries
 
@@ -55,10 +55,11 @@ Require negative tests for each action/role, cross-tenant read/write/link, revok
 
 References retained from the 2026-12-09 assessment, not integration verification: [OWASP multi-tenant guidance](https://cheatsheetseries.owasp.org/cheatsheets/Multi_Tenant_Security_Cheat_Sheet.html), [PostgreSQL RLS](https://www.postgresql.org/docs/current/ddl-rowsecurity.html), [Docker daemon access](https://docs.docker.com/engine/security/protect-access/). Recheck exact-version documentation when implementing.
 
-## Phase 02.11 findings and unresolved security gates
+## Current findings after Phase 02 verification
 
-- **Verified observation (file inspection, 2026-12-21):** `.env.example` contains a non-placeholder database password. Its provenance/use is unknown. Do not reproduce it. **DO IT YOURSELF:** before template reuse/deployment, replace it with a placeholder, determine exposure and rotate any credential that used it. Acceptance: clean tracked template and remediation evidence without secret values. Template and operational changes are outside this documentation-only task.
-- **Verified observation:** template names `PIPESENTINEL_PORT`, `PIPESENTINEL_HOST`, `PIPESENTINEL_LOG_LEVEL` and prefixed pool settings differ from settings fields `PORT`, `HOST`, `LOG_LEVEL`, `DB_POOL_SIZE`, `DB_MAX_OVERFLOW`; no prefix is configured for these fields. Settings are not wired into the health entrypoint. Port 8100 is a settings default, not a verified listener.
-- **Verified observation:** bootstrap grants default SELECT/INSERT/UPDATE on future migrator-owned `app` tables. These need per-table review before credential-verifier and append-only audit tables exist. Role separation and NOBYPASSRLS declarations do not establish tenant isolation.
-- **Open decisions:** OIDC provider/token validation, sessions/CSRF/logout; bootstrap and identity linking; narrow pre-context identity/key lookup; platform support access; owner continuity and user suspension under concurrency; credential revocation boundary and inactive-pipeline handling of accepted work; RLS context/read/write policies and privileged bypass; worker discovery; sensitive-table grants and maintenance/deletion roles; audit schema/integrity, retention/holds, quotas and recovery.
-- **Missing evidence:** authorization, scoped ingestion and RLS negative tests across sibling workspaces, organizations, commit/rollback/errors and reused connections. Shared/public deployment remains blocked until these and operational gates pass.
+- **Resolved:** template password is a placeholder; canonical settings/legacy aliases are tested; both configured roles authenticate. The migration blocker was a key discrepancy (`PIPESENTINEL_MIGRATION_DATABASE_URL` versus the old bare alias), not a verified failure of the canonical password. The actual .env was not modified.
+- **Verified current grants:** runtime and PUBLIC have no domain/version table privileges in either database. Runtime has schema USAGE but no CREATE. App/migrator have no memberships or privileged global flags. New test-database defaults are closed; development old future-table SELECT/INSERT/UPDATE defaults remain unchanged and explicitly gated for scoped remediation. No weakening or global role change was used to pass tests.
+- **Verifier protection:** columns are deferred/raise-on-access; current runtime cannot read the table. No verifier algorithm, issuance, authentication or privileged lookup mechanism is implemented. ORM representation protections alone are not an authorization boundary.
+- **Phase 03 decisions:** OIDC/session/CSRF/logout, bootstrap/identity linking, trusted context, narrow lookup, platform support, last-owner/user-suspension concurrency, revocation/accepted-work semantics, workspace rules, transaction-local RLS and scoped grants. Row constraints do not enforce those policies.
+- **Remaining release gates:** audit/retention, quotas, recovery, dependency warning/security assessment and any prior template-secret exposure/rotation review if the value was used. No compliance or production claim.
+- **Evidence limits:** all 26 Phase 02 PostgreSQL cases and the 109-test suite passed, but Phase 03 role/action/cross-tenant/RLS tests do not exist. RLS is enabled on zero tables. Connectivity/schema correctness and relational ownership are not tenant isolation. No shared/public deployment authorized.

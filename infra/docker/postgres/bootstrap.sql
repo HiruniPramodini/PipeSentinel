@@ -149,13 +149,10 @@ IN SCHEMA app
 REVOKE ALL PRIVILEGES ON TABLES
 FROM pipesentinel_app;
 
--- Grant permissions on future application tables.
+-- Fail closed for future tables. Reviewed per-table grants belong in migrations.
+-- Applying this change to an existing database requires explicit owner approval.
 
-ALTER DEFAULT PRIVILEGES
-FOR ROLE pipesentinel_migrator
-IN SCHEMA app
-GRANT SELECT, INSERT, UPDATE ON TABLES
-TO pipesentinel_app;
+-- No runtime table grants until Phase 03 authorization/RLS and grant review.
 
 
 -- ============================================================

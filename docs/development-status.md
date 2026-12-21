@@ -1,32 +1,34 @@
 # Development status
 
-Phase: **02.11 — SaaS architecture documentation reconciliation**. Reviewed 2026-12-21. Documentation only; no services, tests, migrations, installation, commit or push performed.
+Current boundary: **Phase 02 — Backend and Database Foundation verification complete; awaiting owner completion review. Phase 03 is not authorized.** Mode: **CODEX ASSISTED**. No product release, production-readiness or tenant-isolation claim is made. This checkpoint supersedes the earlier authentication-blocked status notes.
 
-## Evidence boundary
-
-| Classification | Evidence and limits |
+| Classification | Current evidence |
 |---|---|
-| Verified observation: implemented files | `backend/src/pipesentinel/api/main.py` defines only `/health`; settings implement validation/caching. Health/config tests, manifest/lock, connectivity diagnostic and scoped PostgreSQL Compose/bootstrap files exist. Static inspection proves file contents, not successful execution. |
-| Previously recorded checkpoint claims | [Development environment](development-environment.md) records runtime/package versions, 28 passing tests, lint/type/lock checks and database permission/connectivity results. These were not rerun or independently substantiated during this review. |
-| Accepted decisions | Monorepo, modular monolith, batch-first, synchronous SQLAlchemy/Psycopg access, tenant-aware ownership, versioned contracts, durable PostgreSQL work queue and deterministic evidence before optional AI. Acceptance does not imply implementation. |
-| Proposals awaiting approval | Organization-based SaaS, shared `app` schema, owner/admin/member organization roles, operator/viewer workspace grants, OIDC identity mapping, scoped producer credentials and transaction-local RLS; see [ADR 0008](adr/0008-organization-saas-model.md). |
-| Missing features/evidence | Tenant/domain tables and migrations, SQLAlchemy engine/session lifecycle, identity/authentication/authorization, scoped ingestion, RLS, durable worker, detectors, incidents, SDK, dashboard, AI and CI. No tenant isolation or product release is established. |
-| Future features | Rich onboarding, billing, hosted operations, integrations and remediation workflows remain future work subject to release/security gates. |
+| Implemented and locally verified | Canonical/legacy settings aliases; pooled synchronous engine and request-scoped sessions; FastAPI lifespan, liveness/readiness; nine typed ORM models; initial Alembic upgrade; restricted current table privileges. |
+| Verified database state | `pipesentinel` and isolated `pipesentinel_test` each contain nine domain tables plus `app.alembic_version`, at `0001_foundation`. ORM/schema comparison passes. Both have zero domain rows after verification. |
+| Verified tests | **109 passed, zero skipped, one existing Starlette/HTTPX warning** in the final complete suite, including all **26 PostgreSQL integration cases**. Empty-table downgrade/upgrade ran only in `pipesentinel_test`. |
+| Verified quality | Ruff lint/format pass (32 Python files); mypy passes (23 source/migration/script files); 38 installed packages compatible; offline lock check succeeds (39 resolved packages); `git diff --check` passes. See [complete review](phase02-review.md). |
+| Not implemented | Authentication, RBAC/workspace permission enforcement, trusted tenant context and RLS. Tables and composite FKs enforce relational consistency, not tenant isolation. |
+| Future work | Ingestion, durable worker, checks, incidents, SDK, dashboard, AI and hosted operations remain roadmap work. |
 
-## Reconciled defaults and contradictions
+## Resolved configuration discrepancy
 
-API settings use loopback port **8100**; the health entrypoint does not consume settings. There is no verified launch configuration/listener. Compose maps default host **55432** to container **5432**. Frontend 5173 and test database 55433 remain proposals. Old API 8000 references are superseded as project defaults.
+The owner successfully used `PIPESENTINEL_MIGRATION_DATABASE_URL`; earlier Codex checks used stale `MIGRATION_DATABASE_URL`. Reproducing the owner's exact command with `backend/.venv/Scripts/python.exe` from the repository root succeeded. The shared `MigrationSettings` loader and test runner now use the prefixed key first, with the old name as a compatibility alias. Runtime similarly accepts canonical `PIPESENTINEL_DATABASE_URL` before `DATABASE_URL` within one source. Source precedence remains initialization arguments, environment, dotenv, then defaults. Regression tests cover conflicting aliases and source precedence.
 
-Phase 01B.1 describes historical documentation work, not current progress. Phase 02.10 database ownership design remains proposed; Phase 02.11 reconciles documentation without accepting or implementing it. The old local management-token approach must be reconciled with OIDC/membership bootstrap before implementation. v0.7 cannot defer foundational authorization or isolation gates for any shared deployment.
+This was a key-selection discrepancy, not a demonstrated CMD/sandbox, Python, server, cached-settings or password failure for the owner's canonical value. Earlier blocked attempts were historical checks of the legacy setting and did not disprove the owner's successful canonical setting. No password reset, `.env` edit or authentication-rule change was performed.
 
-## Remaining decisions and owner handoff
+## Actual scope and privileges
 
-Approve the SaaS ADR and role/action matrix; choose OIDC/session and bootstrap flows, credential verifier and revocation semantics, last-owner concurrency, narrow identity/key lookup and worker discovery, RLS/workspace enforcement and sensitive-table grants. Design audit records, maintenance/deletion, retention, quotas and recovery before sharing. Producer source identity and deduplication namespace still need contract alignment.
+The approved setup created only `pipesentinel_test` inside the existing PipeSentinel PostgreSQL container/storage. It initialized that database's schema/grants/defaults without cluster-wide role changes. The isolated suite passed before the non-destructive development upgrade. No development downgrade or existing user-record deletion occurred. No container/volume was removed, recreated or reconfigured.
 
-The template secret, settings-name mismatch and broad default grants are recorded in the [security findings](security-model.md). No secret value is reproduced here. Security configuration remediation remains outstanding.
+Both databases remain owned by `pipesentinel_admin`; `app` and its tables are owned by `pipesentinel_migrator`. App/migrator roles have no memberships and no superuser, CREATEDB, CREATEROLE, replication or BYPASSRLS flags. Runtime has schema USAGE but no schema CREATE and no domain/version table privileges; PUBLIC has no table privileges. RLS is absent.
 
-**LEARN FIRST:** distinguish organization ownership, workspace authorization and database role privileges. Shared schema avoids per-customer provisioning, but a missing scope check can expose another customer's data; RLS adds a database check without replacing application permissions. Separate databases improve operational separation at higher provisioning/migration cost. This proposed model fits the small modular monolith but demands negative integration tests.
+**Remaining gated risk:** old development default privileges still grant runtime SELECT/INSERT/UPDATE on future migrator tables. Existing migrated tables explicitly revoke those grants; test database defaults are empty. No change to old development defaults was authorized/executed. Every later migration must review effective grants until the owner approves scoped default-grant remediation. Full authorization/RLS/audit/recovery gates still precede shared deployment.
 
-**DO IT YOURSELF:** after separate implementation authorization, submit the permission matrix and negative-test plan before implementing the database/security slice. Acceptance: all roles/actions, lifecycle denial, sibling workspaces, cross-organization constraints, credential scope/revocation, owner concurrency and pooled context reuse are covered. Wait for review; this handoff authorizes no implementation.
+## Environment and handoff
 
-**INTERVIEW READY:** explain why a valid identity, UUID, non-owner database role or organization-only RLS policy does not prove workspace authorization.
+API settings default to loopback **8100**; PostgreSQL uses host **55432**, container **5432**. In-process live `/health` and `/ready` return 200; connections are returned and resources cleared on shutdown. No network API server was started. The source package is not installed editable; launch from `backend` with Uvicorn's `--app-dir src`, or explicitly set PYTHONPATH for the native module runner. No dependencies or lock contents changed.
+
+**LEARN FIRST / INTERVIEW READY:** review engine versus Session, transaction ownership, composite FKs versus row authorization, alias/source precedence and the difference between database/schema ownership and runtime grants. [Phase 02 review](phase02-review.md) contains the file guide, actual commands, intermediate failures, remaining risks and interview questions.
+
+**DO IT YOURSELF:** review the diff and completion evidence, explain the test/development boundary and why runtime table access remains closed, then select meaningful commits. Suggested separate commands are in the review; none was executed. Stop here until explicit approval of Phase 03 and its owner-led implementation slice.

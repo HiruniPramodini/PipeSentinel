@@ -1,6 +1,6 @@
 PipeSentinel Database Design
 Phase: 02.10 — Tenant ownership and authorization design
-Status: Proposed for owner and repository review; not yet implemented or tested.
+Status: Phase 02 nine-table foundation implemented and verified in development and isolated PostgreSQL at 0001_foundation. Authorization/RLS and the action matrix remain Phase 03 proposals, not enforced behavior. See [Phase 02 review](phase02-review.md).
 1. Architecture and conventions
 PipeSentinel is a batch-first, modular-monolith B2B platform for data and ML pipeline reliability, with a future hosted SaaS deployment. The initial database uses PostgreSQL, a shared database and shared app schema, organization-based ownership, synchronous SQLAlchemy/Psycopg access, and Alembic migrations.
 - organization_id is the canonical tenant identifier. A workspace belongs to exactly one organization.
@@ -183,7 +183,7 @@ Proposed persistence contract:
 - Review separate narrow access paths for global identity/credential lookup, bootstrap and worker job discovery; do not grant unrestricted evidence access for convenience.
 - Roll back or commit, release connections, and test context isolation across reused connections.
 - Separate migration roles from runtime. Review existing default grants; restrict credential verifiers and audit history. No blanket runtime DELETE. Maintenance permissions require a separate design.
-- Design an append-only audit event record before shared access. This is a release gate, not one of the ten initial tables.
+- Design an append-only audit event record before shared access. This is a release gate, not one of the nine initial tables.
 13. Candidate indexes
 Primary and unique constraints provide their own indexes. Review overlapping indexes against queries before migrations.
 - user_identities(user_id)
@@ -218,4 +218,19 @@ Still to approve: OIDC provider and token-validation configuration, credential v
 - SQLAlchemy
 - Alembic
 17. Phase 02.11 reconciliation
-The existing local `app` schema/bootstrap is not an implementation of these proposed tables. Organization ownership, workspace grants, producer scopes, authorization and RLS remain missing. See [proposed SaaS ADR](adr/0008-organization-saas-model.md), [development status](development-status.md) and [security findings](security-model.md). Earlier local management-token plans need a reviewed bootstrap mapping; v0.7 must not defer security gates for shared access. Source identity/deduplication namespace, inactive-pipeline handling of accepted work, sensitive-table grants and audit design remain unresolved. The reference names above are a reading list, not reviewed citations or integration evidence; consult exact-version official sources during implementation review.
+Both development and isolated test `app` schemas now contain the nine migrated records plus Alembic version state. Authorization and RLS remain missing. See [proposed SaaS ADR](adr/0008-organization-saas-model.md), [development status](development-status.md) and [security findings](security-model.md). Earlier local management-token plans need a reviewed bootstrap mapping; v0.7 must not defer security gates for shared access. Source identity/deduplication namespace, inactive-pipeline handling of accepted work, sensitive-table grants and audit design remain unresolved. The reference names above are a reading list, not reviewed citations or integration evidence; consult exact-version official sources during implementation review.
+
+## Phase 02 implementation clarifications
+
+There are **nine** initial tables (sections 2-10); the earlier reconciliation's ten-table count was incorrect. The owner explicitly authorized these nine. Alembic adds its separate `app.alembic_version` bookkeeping table. The initial revision is frozen, dependency-ordered and applied, not dynamic `create_all` at startup.
+
+Slugs use lowercase alphanumeric segments separated by single hyphens. CHECK constraints reject blank required names/identifiers, invalid status/role/type/permission values, empty verifier bytes, non-positive verifier versions and invalid expiry/revocation combinations. Optional contact fields remain nullable and do not grant identity or membership. UUID/time defaults are server-side. SQLAlchemy updates emit `updated_at=now()`; raw SQL writers must explicitly maintain it. PostgreSQL transaction timestamps need not increase within one transaction.
+
+Relationships are read-only ORM navigation (`viewonly=True`), avoiding overlapping composite-key write paths and ORM cascades. Owning services set FK fields explicitly. Ownership immutability, last-owner continuity and action permissions require Phase 03 service/transaction rules; row constraints alone do not enforce them. No verifier algorithm or fake authentication is implemented. Verifier columns are deferred with raise-on-access; this reduces accidental ORM reads but is not encryption or a security boundary against privileged SQL. All candidate indexes are initially represented; overlapping index cost remains subject to measured workload review. Runtime table grants remain closed pending Phase 03.
+
+
+## Verified Phase 02 checkpoint
+
+Both `pipesentinel` and `pipesentinel_test` have nine domain tables, 74 columns, nine domain PKs, 13 unique constraints, 10 FKs (six composite), 22 CHECK constraints and eight non-unique indexes. There are 31 indexes including PK/unique and Alembic version indexes. Actual metadata, CHECK definitions, FK tuples/actions, owners and permissions were inspected; 26 PostgreSQL cases and the full 109-test suite passed without skips. Both revision rows are `0001_foundation`; domain rows are empty after tests. Only isolated empty tables underwent roundtrip; development was upgraded non-destructively. No runtime/PUBLIC access to domain/version tables is granted. Old development future-table defaults remain gated for scoped remediation. Earlier notes about blocked authentication or unapplied schema are historical and superseded by this checkpoint.
+
+Canonical migration configuration is `PIPESENTINEL_MIGRATION_DATABASE_URL`; the old bare name is a compatibility alias. A stale alias—not a demonstrated CMD/sandbox issue—caused earlier failed checks. Alembic now sets search_path at connection startup for consistent schema reflection. These infrastructure changes do not enforce the role/action matrix or last-owner continuity.

@@ -1,6 +1,6 @@
 # ADR 0003: Select a Python runtime after compatibility verification
 
-Status: Proposed runtime support policy. Historical review 2026-12-09; reconciled 2026-12-21. Project runtime/dependency checkpoint results are recorded, not rerun; see the reconciliation note below.
+Status: Python 3.13 project runtime retained by explicit Phase 02 owner requirement. Python 3.13.18 executed current unit/offline checks; optional dependency and platform support matrices remain unverified. See [Phase 02 review](../phase02-review.md).
 
 ## Context and concept
 
@@ -28,4 +28,4 @@ Evidence-based selection avoids unnecessary host changes and unsupported compati
 
 Record the comparison results and rationale before changing this ADR to Accepted. Revisit for security issues, upstream support changes, missing wheels, measured incompatibility, or approaching end of life. Installing or testing candidates is not authorized by this documentation alone.
 
-**Phase 02.11 status reconciliation (2026-12-21):** earlier statements about absent runtime selection/manifests/locks describe the original assessment. Backend manifest/lock, health/settings and infrastructure files now exist; environment and package/check results are previously recorded, not rerun here. See [current evidence](../development-status.md). Database lifecycle/security integration and optional dependency combinations remain unverified. No installation or implementation is authorized.
+**Historical Phase 02.11 note:** that documentation checkpoint did not rerun compatibility/integration checks. It is superseded by the executed [Phase 02 report](../phase02-review.md): current local backend and PostgreSQL gates pass; optional combinations/security and production gates remain separate. Stop at owner review before Phase 03.

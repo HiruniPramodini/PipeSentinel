@@ -1,6 +1,6 @@
 # System architecture
 
-Status: accepted modular-monolith, batch-first and tenant-aware direction; SaaS details proposed. Reconciled 2026-12-21, Phase 02.11. Health/settings and infrastructure files exist; domain processing and isolation remain unimplemented. See [development status](development-status.md).
+Status: accepted architecture with locally verified Phase 02 persistence/lifecycle/readiness and nine-table schema. Authorization, scoped ingestion, workers and RLS remain missing. See [Phase 02 review](phase02-review.md).
 
 ## Boundaries and deployment
 
@@ -99,4 +99,10 @@ See [database design](database-design.md) and [ADR 0008](adr/0008-organization-s
 
 Owners/admins have organization-wide access subject to lifecycle/action rules; admins cannot manage owners. Ordinary organization members need explicit workspace operator/viewer grants. Revoked memberships override grants. Producer credentials are separate machine principals in one organization/workspace with explicit pipeline `observations:write` grants; human management roles do not grant ingestion.
 
-Resolve trusted context from verified identity/credential, then check action and resource ownership. Carry context through services, persistence, work items and evidence/artifact access. Planned transaction-local RLS must protect reads/writes alongside application workspace checks and composite constraints. Organization-only filtering cannot enforce sibling-workspace permissions. Global lookup, worker discovery and maintenance require narrow access paths. No tenant tables, authorization subsystem, scoped ingestion or RLS policies are implemented. A bootstrap workspace is not a bypass.
+Resolve trusted context from verified identity/credential, then check action and resource ownership. Carry context through services, persistence, work items and evidence/artifact access. Planned transaction-local RLS must protect reads/writes alongside application workspace checks and composite constraints. Organization-only filtering cannot enforce sibling-workspace permissions. Global lookup, worker discovery and maintenance require narrow access paths. Nine ORM table definitions and an applied migration exist; tenant tables are deployed in development/test, but no authorization subsystem, scoped ingestion or RLS policies are implemented. A bootstrap workspace is not a bypass.
+
+## Phase 02 infrastructure lifecycle
+
+`create_app()` is a composition root with lazy settings loading at lifespan startup. One engine/session factory belongs to each application process; shutdown disposes the pool. Native `python -m pipesentinel` supplies validated host/port to Uvicorn. Neither imports nor startup create tables or run migrations. Readiness connects on demand in a synchronous route.
+
+`get_session` yields one Session per request and closes it on every exit without committing. Services start `with session.begin():` before their first query/write: normal completion commits; exceptions roll back. Do not nest a second begin after autobegin, share Sessions concurrently, or infer tenant authorization from a request-scoped session. Phase 03 must set trusted transaction-local context inside each new tenant transaction, including worker units; it must not rely on persistent connection state. See the [learning and file guide](phase02-review.md).
