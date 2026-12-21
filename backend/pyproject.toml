@@ -25,6 +25,9 @@ dev = [
 [tool.pytest.ini_options]
 pythonpath = ["src"]
 testpaths = ["tests"]
+markers = ["integration: explicitly configured isolated PostgreSQL database required"]
 
 [tool.mypy]
 plugins = ["pydantic.mypy"]
+[tool.ruff.lint.isort]
+known-first-party = ["pipesentinel"]

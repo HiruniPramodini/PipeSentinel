@@ -57,8 +57,8 @@ def main() -> int:
         print("All database connectivity checks passed.")
         return 0
 
-    except psycopg.Error as error:
-        print(f"Database check failed: {error}")
+    except psycopg.Error:
+        print("Database check failed; connection details withheld.")
         return 1
 
 
