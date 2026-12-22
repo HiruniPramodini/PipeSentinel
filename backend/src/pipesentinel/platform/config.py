@@ -3,8 +3,9 @@
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal
+from urllib.parse import urlsplit
 
-from pydantic import AliasChoices, Field, SecretStr, field_validator
+from pydantic import AliasChoices, Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy.engine import make_url
 from sqlalchemy.exc import ArgumentError
@@ -35,6 +36,33 @@ class Settings(BaseSettings):
     ] = Field(
         default="development",
         validation_alias="PIPESENTINEL_ENV",
+    )
+
+    # Human OIDC access-token verification. Both issuer and audience must be set
+    # together; omitting both keeps authentication unavailable until configured.
+    oidc_issuer: str | None = Field(
+        default=None, validation_alias="PIPESENTINEL_OIDC_ISSUER"
+    )
+    oidc_audience: str | None = Field(
+        default=None, validation_alias="PIPESENTINEL_OIDC_AUDIENCE"
+    )
+    oidc_jwks_cache_seconds: int = Field(
+        default=300,
+        ge=5,
+        le=86400,
+        validation_alias="PIPESENTINEL_OIDC_JWKS_CACHE_SECONDS",
+    )
+    oidc_http_timeout_seconds: int = Field(
+        default=3,
+        ge=1,
+        le=30,
+        validation_alias="PIPESENTINEL_OIDC_HTTP_TIMEOUT_SECONDS",
+    )
+    oidc_jwks_refresh_cooldown_seconds: int = Field(
+        default=5,
+        ge=0,
+        le=300,
+        validation_alias="PIPESENTINEL_OIDC_JWKS_REFRESH_COOLDOWN_SECONDS",
     )
 
     log_level: Literal[
@@ -124,6 +152,35 @@ class Settings(BaseSettings):
             raise ValueError("Invalid database port")
 
         return value
+
+    @model_validator(mode="after")
+    def validate_oidc_configuration(self) -> "Settings":
+        issuer = self.oidc_issuer
+        audience = self.oidc_audience
+        if (issuer is None) != (audience is None):
+            raise ValueError("OIDC issuer and audience must be configured together")
+        if issuer is None:
+            return self
+        if not audience or not audience.strip():
+            raise ValueError("OIDC audience must not be blank")
+        parsed = urlsplit(issuer)
+        if (
+            parsed.scheme not in {"https", "http"}
+            or not parsed.hostname
+            or parsed.username is not None
+            or parsed.password is not None
+            or parsed.query
+            or parsed.fragment
+        ):
+            raise ValueError("OIDC issuer must be an absolute URL without credentials")
+        local_hosts = {"localhost", "127.0.0.1", "::1"}
+        if parsed.scheme != "https" and not (
+            self.environment == "development" and parsed.hostname in local_hosts
+        ):
+            raise ValueError("OIDC issuer must use HTTPS outside local development")
+        if parsed.path.endswith("/"):
+            raise ValueError("OIDC issuer must not end with a slash")
+        return self
 
 
 class MigrationSettings(BaseSettings):
