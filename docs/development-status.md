@@ -1,6 +1,6 @@
 # Development status
 
-Current boundary: **Phase 02 — Backend and Database Foundation verification complete; awaiting owner completion review. Phase 03 is not authorized.** Mode: **CODEX ASSISTED**. No product release, production-readiness or tenant-isolation claim is made. This checkpoint supersedes the earlier authentication-blocked status notes.
+Current boundary: **Phase 02 — owner accepted and locally verified. Phase 03.01 architecture accepted. Phase 03.02 bearer-token authentication implemented and locally verified; Phase 03.03+ not authorized.** No product release, production-readiness or tenant-isolation claim is made. This checkpoint supersedes the earlier authentication-blocked status notes.
 
 | Classification | Current evidence |
 |---|---|
@@ -8,7 +8,8 @@ Current boundary: **Phase 02 — Backend and Database Foundation verification co
 | Verified database state | `pipesentinel` and isolated `pipesentinel_test` each contain nine domain tables plus `app.alembic_version`, at `0001_foundation`. ORM/schema comparison passes. Both have zero domain rows after verification. |
 | Verified tests | **109 passed, zero skipped, one existing Starlette/HTTPX warning** in the final complete suite, including all **26 PostgreSQL integration cases**. Empty-table downgrade/upgrade ran only in `pipesentinel_test`. |
 | Verified quality | Ruff lint/format pass (32 Python files); mypy passes (23 source/migration/script files); 38 installed packages compatible; offline lock check succeeds (39 resolved packages); `git diff --check` passes. See [complete review](phase02-review.md). |
-| Not implemented | Authentication, RBAC/workspace permission enforcement, trusted tenant context and RLS. Tables and composite FKs enforce relational consistency, not tenant isolation. |
+| Phase 03.02 verified | PyJWT 2.15.1 and cryptography 51.0.1 locked/installed; 139 full-suite tests passed with 26 PostgreSQL cases and one existing warning; Ruff, format, mypy, lock check and package check pass. |
+| Not implemented | OIDC provider deployment/browser login session; identity lifecycle; RBAC/workspace permission enforcement; machine authentication; trusted tenant context and RLS. Relational constraints and token verification do not establish tenant isolation. |
 | Future work | Ingestion, durable worker, checks, incidents, SDK, dashboard, AI and hosted operations remain roadmap work. |
 
 ## Resolved configuration discrepancy

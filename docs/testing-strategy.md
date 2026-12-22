@@ -1,6 +1,6 @@
 # Testing, evaluation and quality strategy
 
-Status: proposed broader strategy with owner-accepted Phase 02 evidence: final suite 109 passed, zero skipped, including all 26 PostgreSQL cases against isolated `pipesentinel_test`; one existing warning. Phase 03 authorization/RLS and load/recovery targets remain unverified. See [review](phase02-review.md).
+Status: proposed broader strategy with owner-accepted Phase 02 evidence and implemented Phase 03.02 authentication checks. Phase 03 authorization/RLS and load/recovery targets remain unverified. See [review](phase02-review.md).
 
 ## Layers and responsibilities
 
@@ -77,4 +77,6 @@ Ruff/mypy/offline compatibility/lock checks pass as recorded in the [report](pha
 
 ## Phase 03.02 authentication test gates
 
-Add deterministic tests alongside implementation: valid trusted token accepted; invalid signature, wrong issuer, wrong audience, expired/not-yet-valid token and disallowed algorithm rejected; JWKS unknown `kid` refresh succeeds only with a trusted rotated key; provider/network/key parsing failures fail closed; missing/malformed bearer credentials return the agreed 401 response without token disclosure. Tests must not call a live identity provider. Authentication success proves identity only, not organization/workspace authorization. RLS remains unimplemented until later stages.
+Phase 03.02 implemented deterministic checks for valid tokens; signature, issuer, audience, required expiry, not-before and algorithm rejection; exact discovery issuer; JWKS loading and rotation refresh; provider outage; configuration bounds; and sanitized API success/failure. Tests use local deterministic keys and a loopback fake provider, not a live identity provider. Authentication success proves identity only, not organization/workspace authorization. RLS remains unimplemented until later stages.
+
+Combined post-implementation regression: **139 passed, zero skipped, one existing Starlette/HTTPX deprecation warning**, including all 26 PostgreSQL cases against `pipesentinel_test`. Development was not targeted by this run.

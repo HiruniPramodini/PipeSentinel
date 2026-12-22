@@ -1,6 +1,6 @@
 # ADR 0008: Organization-based SaaS ownership and authorization
 
-Status: **Accepted architecture direction; implementation is partial.** Phase 02's nine-table organization/shared-schema persistence foundation is implemented and locally verified. The owner accepted the Phase 03.01 architecture direction below. Human authentication, enforced authorization, machine authentication, transaction-local tenant context, RLS and security auditing are not implemented. Phase 02 local verification: 109 tests passed, including 26 PostgreSQL cases; zero failures/skips; one existing Starlette/HTTPX deprecation warning. Verification used only the isolated `pipesentinel_test` database; development was not targeted.
+Status: **Accepted architecture direction; implementation is partial.** Phase 02's nine-table organization/shared-schema persistence foundation is implemented and locally verified. Phase 03.01 direction is accepted, and the Phase 03.02 human bearer-token verification slice is implemented. No OIDC provider is deployed. Organization/workspace authorization, machine authentication, tenant transaction context, RLS and security auditing are not implemented. Phase 02 local verification: 109 tests passed, including 26 PostgreSQL cases; zero failures/skips; one existing Starlette/HTTPX deprecation warning. Verification used only the isolated `pipesentinel_test` database; development was not targeted.
 
 ## Context and concept
 
