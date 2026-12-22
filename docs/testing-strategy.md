@@ -1,6 +1,6 @@
 # Testing, evaluation and quality strategy
 
-Status: proposed broader strategy with executed Phase 02 evidence: final suite 109 passed, zero skipped, including all 26 PostgreSQL cases. Phase 03 authorization/RLS and load/recovery targets remain unverified. See [review](phase02-review.md).
+Status: proposed broader strategy with owner-accepted Phase 02 evidence: final suite 109 passed, zero skipped, including all 26 PostgreSQL cases against isolated `pipesentinel_test`; one existing warning. Phase 03 authorization/RLS and load/recovery targets remain unverified. See [review](phase02-review.md).
 
 ## Layers and responsibilities
 
@@ -65,6 +65,8 @@ SaaS acceptance must also cover ordinary members without workspace grants, viewe
 
 ## Phase 02 executed evidence
 
+Phase 02 completion was accepted by the owner after reproducing the full suite and all 26 PostgreSQL cases against `pipesentinel_test`. The development database was not targeted by that reproduction.
+
 Final full suite: **109 passed, no skips, one existing Starlette/HTTPX deprecation warning**. All **26 PostgreSQL cases** ran against `pipesentinel_test`; no SQLite substitution was used. They cover actual migration/schema comparison (including Alembic check), commit/rollback/cleanup, ownership and scope constraints, representative CHECK/unique failures, verifier access, restricted runtime privileges and empty-table roundtrip. Earlier 26-skip checkpoints are historical, not the current result.
 
 Unit/offline tests isolate both runtime and migration settings and verify alias conflicts/source precedence, lifecycle, dependencies, readiness success/failure, redaction, target rejection and frozen SQL. Regression tests prevent the canonical-versus-stale migration-key discrepancy. Integration fixtures override both migration aliases and restore them after the run.
@@ -72,3 +74,7 @@ Unit/offline tests isolate both runtime and migration settings and verify alias 
 The runner privately supplies the explicit three test variables from [operations](operations.md). It cannot select normal development; it requires matching local targets/roles, no query overrides and exact consent. Existing rows/unexpected tables stop testing. Downgrade locks domain tables and refuses any rows before dropping empty test tables; it never removes a database or touches development. In-process API readiness was checked separately against the migrated development runtime role.
 
 Ruff/mypy/offline compatibility/lock checks pass as recorded in the [report](phase02-review.md). No test count establishes exhaustive concurrency, security, load or recovery verification. Phase 03 authentication/RBAC/RLS tests remain future work.
+
+## Phase 03.02 authentication test gates
+
+Add deterministic tests alongside implementation: valid trusted token accepted; invalid signature, wrong issuer, wrong audience, expired/not-yet-valid token and disallowed algorithm rejected; JWKS unknown `kid` refresh succeeds only with a trusted rotated key; provider/network/key parsing failures fail closed; missing/malformed bearer credentials return the agreed 401 response without token disclosure. Tests must not call a live identity provider. Authentication success proves identity only, not organization/workspace authorization. RLS remains unimplemented until later stages.
