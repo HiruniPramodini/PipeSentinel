@@ -1,20 +1,22 @@
-# ADR 0008: Proposed organization-based SaaS ownership and authorization
+# ADR 0008: Organization-based SaaS ownership and authorization
 
-Status: nine-table organization/shared-schema persistence direction accepted and locally verified in Phase 02. Both databases migrated to 0001_foundation. Authentication/workspace enforcement/RLS remain proposed Phase 03 work; tenant isolation is not implemented.
+Status: **Accepted architecture direction; implementation is partial.** Phase 02's nine-table organization/shared-schema persistence foundation is implemented and locally verified. The owner accepted the Phase 03.01 architecture direction below. Human authentication, enforced authorization, machine authentication, transaction-local tenant context, RLS and security auditing are not implemented. Phase 02 local verification: 109 tests passed, including 26 PostgreSQL cases; zero failures/skips; one existing Starlette/HTTPX deprecation warning. Verification used only the isolated `pipesentinel_test` database; development was not targeted.
 
 ## Context and concept
 
 A tenant is a customer organization. Workspaces group operational resources within that organization, while global human identities may join several organizations. Ownership answers whose data this is; permissions answer which actor may perform an action. Treating workspace IDs or email matches as authorization would conflate those questions.
 
-## Proposed decision
+## Accepted architecture direction
 
 Use one PostgreSQL database and shared `app` schema. `organization_id` is the canonical tenant ID on tenant-owned records. Workspaces belong to exactly one organization; no v0.1 transfer. Scoped unique constraints and composite references prevent mismatched organization/workspace/pipeline links. Global user and issuer/subject identity records are explicitly classified.
 
-Use organization memberships owner/admin/member and explicit workspace operator/viewer grants for ordinary members. Owners/admins have organization-wide access under lifecycle/action rules; only owners manage owners. Preserve at least one active owner under concurrent membership and user changes. Follow the [database action matrix](../database-design.md), section 12.
+Use organization memberships owner/admin/member and explicit workspace operator/viewer grants for pipeline and incident data access, including owners and administrators. Organization management powers remain action-specific; granting oneself workspace access is restricted and audited. Only owners manage owners. Preserve at least one active owner under concurrent membership and user changes. Follow the [database action matrix](../database-design.md), section 12.
 
-Producer credentials are separate machine principals for one organization/workspace with explicit pipeline `observations:write` scopes. Human management permission does not grant ingestion. Validate all applicable statuses, expiry, revocation and resource scope. Credential-verifier mechanism and privileged verification path remain undecided.
+Prefer Keycloak for local OIDC evaluation, while keeping application integration provider-independent. Prefer Authorization Code with PKCE and a backend-for-frontend session for later browser integration. These preferences do not authorize provider infrastructure or implementation. Prefer PyJWT with `cryptography`, subject to dependency resolution and smoke checks under the repository policy.
 
-Resolve trusted context from verified identity/key, authorize action/resource, and carry it through services, persistence, jobs and evidence. Plan transaction-local RLS read/write policies with restricted runtime roles, application workspace checks and pool-reuse tests. Narrow global lookup, bootstrap, worker discovery and maintenance paths must not expose unrestricted evidence. Audit sensitive changes before shared access. No blanket runtime DELETE or new broad sensitive-table grants are implied.
+Producer credentials are separate machine principals for one organization/workspace with explicit pipeline `observations:write` scopes. Human management permission does not grant ingestion. Validate all applicable statuses, expiry, revocation and resource scope. High-entropy secrets with a versioned HMAC verifier and separately stored pepper are the accepted design direction; exact encoding, key management and privileged verification path remain implementation gates.
+
+Resolve trusted context from verified identity/key, authorize action/resource, and carry it through services, persistence, jobs and evidence. Use transaction-local RLS read/write policies with restricted runtime roles, application workspace checks and pool-reuse tests. Keep human and machine principals separate. Machine credentials use high-entropy secrets and a reviewed versioned HMAC verifier with a separately stored pepper. Narrow global lookup, bootstrap, worker discovery and maintenance paths must not expose unrestricted evidence. Audit sensitive changes before shared access. No blanket runtime DELETE or new broad sensitive-table grants are implied.
 
 ## Industry use, alternatives and tradeoffs
 
@@ -24,4 +26,4 @@ Alternatives are separate schemas or databases per tenant, which add provisionin
 
 ## Approval and verification gates
 
-Resolve identity/session/bootstrap, owner concurrency, revocation/accepted-work semantics, RLS/workspace policy boundaries, lookup/discovery privileges and per-table grants. Design audit, retention, quotas and recovery. Then require real PostgreSQL constraint and missing/stale-context tests; role/action, sibling-workspace and cross-organization denial; credential expiry/revocation; concurrency; commit/rollback/errors and pool reuse. [Security model](../security-model.md) records contradictions. No shared/public deployment before these and operational gates pass; v0.7 is a workflow milestone, not a security exemption.
+Implementation gates remain: identity/session/CSRF/logout; bootstrap and verified identity linking; account, membership and revocation semantics; concurrency-safe owner continuity; exact role/action rules; accepted-work behavior after producer revocation; RLS coverage and bypass prevention; narrow lookup/worker/maintenance privileges; effective grants/defaults; audit access, retention and recovery. Then require real PostgreSQL missing/stale-context tests; role/action, sibling-workspace and cross-organization denial; credential expiry/revocation; concurrency; commit/rollback/errors and pool reuse. Development's existing future-table default grants remain gated and unchanged. No shared/public deployment before these and operational gates pass; v0.7 is a workflow milestone, not a security exemption.
