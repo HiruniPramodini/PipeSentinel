@@ -1,6 +1,6 @@
 # Runtime and dependency policy
 
-Status: existing Python 3.13.18/uv 0.13.13 backend environment exercised in completed Phase 02 local checks; package compatibility and offline lock verification pass. Optional combinations remain unverified; no dependencies installed or lock contents changed.
+Status: Python 3.13.18/uv 0.13.13 verified. Phase 03.02 approved and locked PyJWT 2.15.1 with cryptography 51.0.1; an isolated resolution against the full runtime and development dependency ranges and RS256/JWK smoke checks passed. The locked packages were synchronized into the backend environment. Other optional combinations remain unverified.
 
 ## Decision boundaries
 
@@ -9,6 +9,8 @@ Accepted architecture: monorepo, modular monolith, batch-first, deterministic ev
 Approved for compatibility evaluation: Python 3.13 leading, Python 3.12 fallback; uv preferred; FastAPI, Uvicorn, Pydantic, Pydantic Settings, SQLAlchemy, Alembic, Psycopg, PostgreSQL 18, Pytest, HTTPX, Ruff and mypy. Select patched exact versions only after reviewing metadata, release notes, licenses, resolution and meaningful tests. Do not copy the assessment's observed versions into a lockfile as a claimed verified stack.
 
 ## Workflow and alternatives
+
+Phase 03.02 adds `PyJWT[crypto]>=2.15.1` to backend runtime dependencies. The resolved lock contains PyJWT 2.15.1 and cryptography 51.0.1. The isolated check exercised Python 3.13.18 imports, RSA RS256 sign/verify, wrong audience/issuer and expiry rejection, public JWK loading, and `uv pip check` across the project runtime and development dependency ranges. This verifies the tested dependency combination, not OIDC provider integration or all deployment platforms.
 
 A virtual environment isolates installed packages. A resolver chooses mutually allowed versions. A lock records the chosen dependency graph/artifacts; synchronization installs the intended environment. Industry practice combines these with tests and reviewed upgrades. A lock cannot prove correctness, security or reproducibility of external services/images.
 
