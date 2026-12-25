@@ -3,6 +3,7 @@
 from pipesentinel.identity.models import (
     Organization,
     OrganizationMembership,
+    OrganizationProvisioningRequest,
     User,
     UserIdentity,
     Workspace,
@@ -14,6 +15,7 @@ from pipesentinel.registry.models import Pipeline
 __all__ = [
     "Organization",
     "OrganizationMembership",
+    "OrganizationProvisioningRequest",
     "Pipeline",
     "ProducerCredential",
     "ProducerCredentialScope",

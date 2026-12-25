@@ -80,6 +80,44 @@ class OrganizationMembership(Identified, Timestamped, Base):
     user: Mapped[User] = relationship(viewonly=True)
 
 
+class OrganizationProvisioningRequest(Identified, Base):
+    """Immutable receipt; proposed additive migration, not yet applied."""
+
+    __tablename__ = "organization_provisioning_requests"
+    __table_args__ = (
+        UniqueConstraint(
+            "creator_user_id", "request_key", name="uq_org_provisioning_actor_key"
+        ),
+        UniqueConstraint("organization_id", name="uq_org_provisioning_organization"),
+        ForeignKeyConstraint(
+            ["organization_id", "creator_user_id"],
+            [
+                "app.organization_memberships.organization_id",
+                "app.organization_memberships.user_id",
+            ],
+            ondelete="RESTRICT",
+            name="fk_org_provisioning_creator_membership",
+        ),
+        CheckConstraint("btrim(name) <> ''", name="name_nonblank"),
+        CheckConstraint("slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'", name="slug_format"),
+    )
+    creator_user_id: Mapped[UUID] = mapped_column(
+        ForeignKey(
+            "app.users.id", ondelete="RESTRICT", name="fk_org_provisioning_creator_user"
+        )
+    )
+    request_key: Mapped[UUID]
+    name: Mapped[str] = mapped_column(String(150))
+    slug: Mapped[str] = mapped_column(String(100))
+    organization_id: Mapped[UUID] = mapped_column(
+        ForeignKey(
+            "app.organizations.id",
+            ondelete="RESTRICT",
+            name="fk_org_provisioning_organization",
+        )
+    )
+
+
 class Workspace(Identified, Timestamped, Base):
     __tablename__ = "workspaces"
     __table_args__ = (
