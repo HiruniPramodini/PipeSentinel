@@ -4,7 +4,7 @@ Status: planned, reviewed 2026-12-09. No release is implemented. Estimates assum
 
 ## Foundation and early delivery
 
-Phase 01A established the fourteen original foundation files. Phase 01B performed read-only assessment. Historical Phase 02.11 authorized documentation reconciliation only. Phase 02 foundation and database execution are locally verified and owner accepted. Phase 03.01 architecture direction is accepted. Phase 03.02 bearer-token authentication implementation is complete within its documented limits; Phase 03.03 and later remain unauthorized.
+Phase 01A established the fourteen original foundation files. Phase 01B performed read-only assessment. Historical Phase 02.11 authorized documentation reconciliation only. Phase 02 foundation and database execution are locally verified and owner accepted. Phase 03.01 architecture direction and Phase 03.02 bearer-token authentication are owner accepted with documented token-type and deployment-log-redaction gates. Phase 03.03 and later remain unauthorized.
 
 The original environment inventory plan is historical; current files and recorded checkpoint results are summarized in [development status](development-status.md). The historical compatibility direction was: Python 3.13 leads, 3.12 is fallback, uv is preferred, and PostgreSQL 18 is a candidate. Do not reinstall Python/Docker or bypass permissions. Preserve existing Docker resources. Runtime ADR acceptance requires actual verification and a recorded decision. Every significant practical task follows the independent learning policy in [AGENTS.md](../AGENTS.md); the owner attempts implementation before complete solutions are supplied.
 
