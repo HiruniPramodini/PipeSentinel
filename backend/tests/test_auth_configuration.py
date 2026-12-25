@@ -18,6 +18,9 @@ def test_oidc_is_disabled_only_when_issuer_and_audience_are_both_absent() -> Non
     configured = settings()
     assert configured.oidc_issuer is None
     assert configured.oidc_audience is None
+    assert configured.oidc_jwks_cache_seconds == 300
+    assert configured.oidc_http_timeout_seconds == 3
+    assert configured.oidc_jwks_refresh_cooldown_seconds == 5
 
 
 @pytest.mark.parametrize(

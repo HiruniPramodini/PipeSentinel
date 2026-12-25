@@ -442,11 +442,56 @@ def test_runtime_privileges_fail_closed(
 def test_disposable_migration_roundtrip(
     database: tuple[Engine, Engine, Config],
 ) -> None:
+    identity_reads_approved = (
+        os.environ.get("PIPESENTINEL_TEST_IDENTITY_READ_APPROVED")
+        == "pipesentinel_test"
+    )
+    provisioning_approved = (
+        os.environ.get("PIPESENTINEL_TEST_PROVISIONING_APPROVED") == "pipesentinel_test"
+    )
+    if provisioning_approved and not identity_reads_approved:
+        raise RuntimeError("Provisioning test approval requires the identity-read gate")
+    if identity_reads_approved:
+        with database[0].connect() as connection:
+            assert connection.execute(
+                text("SELECT current_database()")
+            ).scalar_one() == ("pipesentinel_test")
     command.downgrade(database[2], "base")
     with database[0].connect() as connection:
         assert set(inspect(connection).get_table_names(schema="app")) == {
             "alembic_version"
         }
     command.upgrade(database[2], "head")
+    # The guarded empty-table roundtrip recreates tables with closed ACLs.
+    # Restore approved read columns on the exact target. INSERT columns below
+    # require the separate provisioning grant/test-execution approval gate.
+    if identity_reads_approved:
+        with database[0].begin() as connection:
+            assert connection.execute(
+                text("SELECT current_database()")
+            ).scalar_one() == ("pipesentinel_test")
+            connection.execute(
+                text(
+                    "GRANT SELECT (issuer, subject, user_id) "
+                    "ON TABLE app.user_identities TO pipesentinel_app"
+                )
+            )
+            connection.execute(
+                text("GRANT SELECT (id, status) ON TABLE app.users TO pipesentinel_app")
+            )
+            # Requires separate approval of these exact column grants and committed
+            # provisioning tests before setting the write gate.
+            if provisioning_approved:
+                connection.execute(
+                    text(
+                        "GRANT INSERT (display_name) ON TABLE app.users TO pipesentinel_app"
+                    )
+                )
+                connection.execute(
+                    text(
+                        "GRANT INSERT (user_id, issuer, subject) "
+                        "ON TABLE app.user_identities TO pipesentinel_app"
+                    )
+                )
     with database[0].connect() as connection:
         assert len(inspect(connection).get_table_names(schema="app")) == 10

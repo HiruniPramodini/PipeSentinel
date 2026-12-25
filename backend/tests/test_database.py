@@ -160,7 +160,8 @@ def test_dependency_is_usable_in_fastapi() -> None:
 
 def test_model_registration_and_safe_representation() -> None:
     configure_mappers()
-    assert len(Base.metadata.tables) == 9
+    # Model metadata includes the pending additive organization-receipt proposal.
+    assert len(Base.metadata.tables) == 10
     assert all(table.schema == "app" for table in Base.metadata.tables.values())
     for table in Base.metadata.tables.values():
         assert all(constraint.name for constraint in table.constraints)

@@ -2,6 +2,7 @@
 
 import json
 import threading
+from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any
@@ -184,7 +185,12 @@ def local_oidc_provider(signing_key: Any):
         jwt.algorithms.RSAAlgorithm.to_jwk(signing_key.public_key())
     )
     public_jwk.update({"kid": "test-key", "use": "sig", "alg": "RS256"})
-    state: dict[str, Any] = {"keys": [public_jwk], "discovery_requests": 0}
+    state: dict[str, Any] = {
+        "keys": [public_jwk],
+        "discovery_requests": 0,
+        "jwks_requests": 0,
+        "lock": threading.Lock(),
+    }
 
     class Handler(BaseHTTPRequestHandler):
         def do_GET(self) -> None:
@@ -198,6 +204,8 @@ def local_oidc_provider(signing_key: Any):
                     "jwks_uri": f"http://127.0.0.1:{self.server.server_port}/jwks",
                 }
             elif self.path == "/jwks":
+                with state["lock"]:
+                    state["jwks_requests"] += 1
                 body = {"keys": state["keys"]}
             else:
                 self.send_error(404)
@@ -263,6 +271,31 @@ def test_jwks_unknown_key_triggers_rotation_refresh(
         issuer=provider.issuer, subject="provider-subject-123"
     )
     assert state["discovery_requests"] == 1
+
+
+def test_concurrent_unknown_kid_refresh_is_serialized(
+    local_oidc_provider: Any,
+) -> None:
+    provider, state, _server, _worker = local_oidc_provider
+    provider.get_signing_key("test-key")
+    rotated = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    rotated_jwk = json.loads(jwt.algorithms.RSAAlgorithm.to_jwk(rotated.public_key()))
+    rotated_jwk.update({"kid": "concurrent-rotation", "use": "sig", "alg": "RS256"})
+    state["keys"] = [rotated_jwk]
+
+    with ThreadPoolExecutor(max_workers=8) as executor:
+        keys = list(
+            executor.map(
+                provider.get_signing_key,
+                ["concurrent-rotation"] * 8,
+            )
+        )
+
+    assert len(keys) == 8
+    assert all(
+        key.public_numbers() == rotated.public_key().public_numbers() for key in keys
+    )
+    assert state["jwks_requests"] == 2
 
 
 def test_discovery_issuer_mismatch_fails_closed(
