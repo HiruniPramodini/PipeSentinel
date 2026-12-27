@@ -1,7 +1,7 @@
-"""PROPOSED additive receipt migration; not on the executable Alembic version path.
+"""Prepared test-only activation; live execution requires separate owner approval.
 
-Move into versions only after owner approval and review of fixture/head guards.
-No grants are issued. Existing 0001 remains frozen.
+Adds receipts and a constrained actor-row lock function, with no runtime grants.
+Existing 0001 remains frozen. See proposed ADR 0011 before approving execution.
 """
 
 import os
@@ -108,6 +108,23 @@ def upgrade() -> None:
     op.execute(
         "REVOKE ALL ON TABLE app.organization_provisioning_requests FROM PUBLIC, pipesentinel_app"
     )
+    # Single fixed statement; no dynamic SQL or data mutation. The caller supplies
+    # a UUID, not an SQL identifier. Owning role remains the restricted migrator.
+    op.execute(
+        """CREATE FUNCTION app.lock_provisioning_actor(actor_id uuid)
+RETURNS TABLE (id uuid, status text)
+LANGUAGE sql VOLATILE STRICT SECURITY DEFINER PARALLEL UNSAFE
+SET search_path = pg_catalog, pg_temp
+AS $function$
+    SELECT u.id, u.status::pg_catalog.text
+    FROM app.users AS u
+    WHERE u.id = actor_id
+    FOR UPDATE OF u
+$function$"""
+    )
+    op.execute(
+        "REVOKE ALL ON FUNCTION app.lock_provisioning_actor(uuid) FROM PUBLIC, pipesentinel_app"
+    )
 
 
 def downgrade() -> None:
@@ -129,4 +146,5 @@ def downgrade() -> None:
         .scalar_one()
     ):
         raise RuntimeError("Nonempty organization receipts; downgrade refused")
+    op.execute("DROP FUNCTION app.lock_provisioning_actor(uuid)")
     op.drop_table("organization_provisioning_requests", schema="app")

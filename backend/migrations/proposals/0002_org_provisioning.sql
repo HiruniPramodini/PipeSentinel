@@ -21,4 +21,17 @@ CREATE TABLE app.organization_provisioning_requests (
 
 REVOKE ALL ON TABLE app.organization_provisioning_requests FROM PUBLIC, pipesentinel_app;
 
+CREATE FUNCTION app.lock_provisioning_actor(actor_id uuid)
+RETURNS TABLE (id uuid, status text)
+LANGUAGE sql VOLATILE STRICT SECURITY DEFINER PARALLEL UNSAFE
+SET search_path = pg_catalog, pg_temp
+AS $function$
+    SELECT u.id, u.status::pg_catalog.text
+    FROM app.users AS u
+    WHERE u.id = actor_id
+    FOR UPDATE OF u
+$function$;
+
+REVOKE ALL ON FUNCTION app.lock_provisioning_actor(uuid) FROM PUBLIC, pipesentinel_app;
+
 COMMIT;

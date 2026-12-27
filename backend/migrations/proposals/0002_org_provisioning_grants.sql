@@ -17,9 +17,8 @@ BEGIN
     END IF;
 END $$;
 
--- PostgreSQL row locks require UPDATE privilege on at least one column.
--- This ALSO permits actual SQL display-name updates; it is not a lock-only grant.
-GRANT UPDATE (display_name) ON TABLE app.users TO pipesentinel_app;
+-- Proposed ADR 0011: fixed row-lock capability, with no runtime user UPDATE.
+GRANT EXECUTE ON FUNCTION app.lock_provisioning_actor(uuid) TO pipesentinel_app;
 
 GRANT SELECT (id, status) ON TABLE app.organizations TO pipesentinel_app;
 GRANT INSERT (name, slug) ON TABLE app.organizations TO pipesentinel_app;
