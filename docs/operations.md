@@ -1,5 +1,7 @@
 # Operations and deployment requirements
 
+**2026-12-27 current verification:** [Phase 03.03 evidence](phase03-03-acceptance-review.md) records preserved-volume recovery on 15432, the test-only receipt/function migration and exact grants, 78 PostgreSQL passes and 353 full-suite passes. Historical smaller-suite/55432 and pending-execution descriptions below remain chronology. General authorization/RLS/shared-deployment gates remain open; the [03.04 plan](phase03-04-organization-action-policy-plan.md) is for owner review only.
+
 Status: Phase 02 local setup/migration/schema/privilege and in-process readiness checks executed successfully. Broader operational requirements remain planned: no backup/restore, production or load-test claim. See [Phase 02 report](phase02-review.md).
 
 ## Deployment boundaries
@@ -8,7 +10,7 @@ Start with local API, worker and PostgreSQL; API/worker share a release image bu
 
 Project-scoped names: propose `pipesentinel-dev` and separate `pipesentinel-test`. Do not attach existing volumes/networks or use global cleanup. No fixed global container names, privileged mode or Docker socket mounts. Never change another project's containers, images, networks or volumes. Do not bypass inaccessible executables or permissions.
 
-Canonical defaults: API settings `127.0.0.1:8100` (not wired into the health entrypoint); Compose database `127.0.0.1:55432` maps to container `5432`. Frontend `127.0.0.1:5173` and isolated test database `127.0.0.1:55433` remain proposed. Listener availability is unverified. Port 8000 is not the project API default. Prefer no published database port for container-only clients; use service DNS internally. Container application binding and host publication are separate settings.
+Canonical defaults: API settings `127.0.0.1:8100` (not wired into the health entrypoint); verified local Compose database endpoint `127.0.0.1:15432` maps to container `5432` (owner-approved recovery verified; see [controlled port migration](postgres-host-port-migration.md)). Frontend `127.0.0.1:5173` remains proposed. The existing isolated `pipesentinel_test` database uses the same PostgreSQL server and prepared host endpoint; no second instance is proposed here. Publication and Windows loopback connectivity on 15432 are now verified. Port 8000 is not the project API default. Prefer no published database port for container-only clients; use service DNS internally. Container application binding and host publication are separate settings.
 
 Proposed memory budgets: PostgreSQL 768 MiB, API 384 MiB, worker 384 MiB, optional frontend 512 MiB. These are hypotheses, not measured minimums. The owner reports about 7.61 GiB Docker allocation; available headroom is unknown. Measure CPU, memory, disk and existing usage read-only before provisioning. Keep build/test headroom and profile heavy experiments separately.
 

@@ -1,5 +1,9 @@
 # Development environment and owner-led verification plan
 
+**2026-12-27 current verification:** [Phase 03.03 evidence](phase03-03-acceptance-review.md) records preserved-volume recovery on 15432, the test-only receipt/function migration and exact grants, 78 PostgreSQL passes and 353 full-suite passes. Historical smaller-suite/55432 and pending-execution descriptions below remain chronology. General authorization/RLS/shared-deployment gates remain open; the [03.04 plan](phase03-04-organization-action-policy-plan.md) is for owner review only.
+
+**2026-12-27 endpoint preparation:** [Controlled host-port migration](postgres-host-port-migration.md) prepares `127.0.0.1:15432 -> 5432` on the existing volume. Recreation and private environment edits remain unexecuted. Historical 55432 observations below remain unchanged.
+
 Assessment date: 2026-12-09, user timezone Asia/Colombo. Phase 01A and Phase 01B.1 are documentation work; Phase 01B assessment was read-only. No packages/runtimes were installed or Docker resources modified by these phases. That historical authorization excluded setup, manifests/locks, services, global settings and permission bypass. Current explicit Phase 02 authorization and results are recorded in the latest checkpoint below.
 ## Document Status
 
@@ -64,7 +68,7 @@ PostgreSQL is deployed locally through Docker Compose using project-scoped infra
 | Database image | postgres:18 |
 | Database name | pipesentinel |
 | Host binding | 127.0.0.1 |
-| Host port | 55432 |
+| Host port | 15432 verified after approved recreation; previous 55432 is excluded by Windows |
 | Container port | 5432 |
 | Application schema | app |
 | Persistent volume | pipesentinel-dev_postgres_data |
