@@ -1,5 +1,17 @@
 # Roadmap and release gates
 
+**2026-12-27 current verification:** [Phase 03.03 evidence](phase03-03-acceptance-review.md) records preserved-volume recovery on 15432, the test-only receipt/function migration and exact grants, 78 PostgreSQL passes and 353 full-suite passes. Historical smaller-suite/55432 and pending-execution descriptions below remain chronology. General authorization/RLS/shared-deployment gates remain open; the [03.04 plan](phase03-04-organization-action-policy-plan.md) is for owner review only.
+
+**Owner-confirmed scope checkpoint, 2026-12-27:** every human requires explicit
+workspace grants. Lifecycle HTTP adapters belong to future 03.08 protected management
+routes. Successful identity linking and global status-management workflows belong to
+separately authorized v0.7 lifecycle work, with proof/authority/audit/owner-continuity
+gates retained. Current 03.03 inactive-state enforcement and provisioning verification
+remain required. [Host-port migration preparation](postgres-host-port-migration.md)
+is authorized; recreation and live verification at the revised endpoint remain gated.
+
+**2026-12-27 review gate:** [Activation preparation review](phase03-03-activation-preparation-review.md) records the current preparation authorization, exact workspace-policy conflicts and unresolved lifecycle scope. Earlier broad owner/admin access wording is not an implemented bypass or a new policy decision. Live execution and later phases remain gated.
+
 Status: planned, reviewed 2026-12-09. No release is implemented. Estimates assume roughly 8-12 focused hours per week from one undergraduate and will change with learning needs and environment findings. Dates are not promises.
 
 ## Foundation and early delivery

@@ -1,5 +1,74 @@
 # Development status
 
+## Current checkpoint — Phase 03.03 technical verification passed, 2026-12-27
+
+**CODEX ASSISTED — REVIEW AND VERIFY.** Owner-approved recreation recovered
+`127.0.0.1:15432 -> 5432` while preserving image, exact existing volume, network,
+PGDATA, cluster identifier 7719116644299812907, database/role inventories and credential
+settings. Private endpoint edits were owner-performed; `.env` remained unchanged during
+execution. Full restricted-role preflight passed before test-only 0002_org_provisioning
+and seven reviewed grants. No application SQL targeted development.
+
+**Actual results:** 31 organization PostgreSQL cases passed, then **78 PostgreSQL
+cases passed / 275 deselected**, then **353 full-suite passes, zero failures/skips**,
+one existing Starlette/HTTPX warning. Ruff/format (58 files), mypy (38 files), uv
+compatibility (42 packages) and offline lock (43 packages) pass. A test-only correction
+changed the RESTRICT deletion expectation to 23001 and added parent-row preservation
+checks; the initial 30-pass/1-failure run is retained in the evidence. Fresh final
+metadata/head/owners/function/ACL checks pass; ten domain tables are empty at
+0002_org_provisioning with 17 SELECT/14 INSERT/zero UPDATE columns plus one function
+EXECUTE. Reviewed migration/grant hashes are unchanged.
+
+Explicit workspace grants for every human and lifecycle deferrals are owner accepted.
+Final scoped 03.03 owner acceptance is pending; no production/tenant-isolation claim.
+The [acceptance evidence and commit commands](phase03-03-acceptance-review.md) and
+[owner-led 03.04 plan](phase03-04-organization-action-policy-plan.md) are ready for review.
+No 03.04 implementation, commit or push occurred. Earlier preparation/blockage
+checkpoints below are historical where superseded by this entry.
+
+## Current endpoint migration preparation — 2026-12-27
+
+**CODEX ASSISTED — preparation only.** Windows IPv4/IPv6 exclusions include
+55404–55503; the former 55432 mapping cannot publish. Port **15432** is outside both
+exclusion lists, has no listener and passed an exclusive temporary loopback bind.
+Compose/default/helper/test endpoint edits are prepared for `127.0.0.1:15432 -> 5432`;
+an external-volume override requires the exact existing initialized volume. Existing
+container/image/volume/PGDATA and cluster identifier were inspected; no resource was
+changed and no offline tests repeated. Private `.env` still needs owner-only port
+edits after approval. Recreation and the revised exact isolated execution endpoint
+require owner review; full read-only preflight must pass before migrations/grants/tests.
+
+**Accepted owner decisions:** explicit workspace grants for every human, including
+owners/admins; HTTP adapters deferred to 03.08, successful linking and global status
+management deferred to separately authorized v0.7 lifecycle work with all security
+gates preserved. Earlier pending-decision/55432 notes below are historical. See the
+[controlled procedure, complete reference inventory and rollback plan](postgres-host-port-migration.md).
+
+## Latest verification attempt — 2026-12-27
+
+**Resumed at 14:09 UTC:** unchanged reviewed hashes match; elevated read-only preflight
+still fails and TCP `127.0.0.1:55432` refuses with 10061. No live operations ran.
+Fresh checks: **275 passed, 78 deselected**, one warning, 14.72 s; Ruff/format/mypy,
+42-package compatibility and 43-package offline lock checks pass. Database-inclusive
+regression and the success-dependent 03.04 plan remain blocked. No preparation was
+repeated; see the resumed section of the [verification report](phase03-03-final-verification-attempt.md#resumed-verification--2026-12-27-1409-utc).
+
+**CODEX ASSISTED — blocked before live execution.** The owner conditionally accepted
+ADR 0011's locking direction and authorized the unchanged reviewed isolated migration,
+grants and tests only after successful safety checks. All three hashes match, but
+read-only SQL preflight failed in restricted and elevated execution; TCP loopback
+55432 refused connections with Windows 10061. No actual target/owners/revision/ACLs
+were verified, and no migration, grant, database test or development operation ran.
+Fresh offline checks: **275 passed, 78 deselected**, one existing warning; **353
+collected**; Ruff/format (58 files), mypy (38 files), uv compatibility (42 packages)
+and offline lock check (43 packages) passed. Full live regression remains unrun.
+Workspace policy and lifecycle scope remain undecided; no 03.04 authorization.
+See the [evidence, acceptance checklist and resume plan](phase03-03-final-verification-attempt.md).
+
+## Current preparation checkpoint — 2026-12-27
+
+**CODEX ASSISTED — prepared for owner review, not live verified.** The receipt revision is now on the executable Alembic path under explicit preparation authorization. The proposed runtime user UPDATE grant is replaced by execution of a fixed actor-lock function; see [proposed ADR 0011](adr/0011-constrained-provisioning-lock.md) and the [activation review](phase03-03-activation-preparation-review.md). Database fixtures are aligned with the prepared head and require separate exact-target approvals. No live migration, grant, database test or development connection ran. Linking/status/API scope and workspace-policy conflicts still require owner decisions. The older boundary/evidence below is historical where superseded by this checkpoint.
+
 Current boundary: **Phase 02 — owner accepted and locally verified. Phase 03.01 architecture accepted. Phase 03.02 bearer-token authentication owner accepted with explicit residual gates for token-type validation, JWKS response-size/global refresh bounds, and deployment/proxy log-redaction verification. Phase 03.03.1 and 03.03.2 local verification owner accepted. Phase 03.03.3 organization provisioning implemented/offline verified for review; migration/grants/live execution unapproved.** Only the earlier five SELECT/four INSERT account-column privileges were approved in `pipesentinel_test`; organization grants were not applied. Linking, status mutation, general RBAC/RLS, public/API integration and later stages remain unauthorized. No production-readiness or tenant-isolation claim. See [organization review](phase03-03-organization-provisioning-review.md).
 
 ## Phase 03.03.3 organization implementation — 2026-12-25
