@@ -369,7 +369,8 @@ def test_request_projection_is_actor_scoped_and_lock_sql_is_explicit():
     repository.lock_actor(ACTOR)
     repository.find_request(ACTOR, COMMAND.request_key)
     lock, lookup = [call.args[0] for call in session.execute.call_args_list]
-    assert "FOR UPDATE" in str(lock.compile(dialect=postgresql.dialect()))
+    assert str(lock) == "SELECT id, status FROM app.lock_provisioning_actor(:actor_id)"
+    assert session.execute.call_args_list[0].args[1] == {"actor_id": ACTOR}
     assert lookup.compile().params["creator_user_id_1"] == ACTOR
     assert lookup.compile().params["request_key_1"] == COMMAND.request_key
     assert "contact_email" not in str(lookup)
