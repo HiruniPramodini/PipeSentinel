@@ -4,14 +4,13 @@ from dataclasses import dataclass
 from typing import cast
 from uuid import UUID
 
-from sqlalchemy import Table, insert, select
+from sqlalchemy import Table, insert, select, text
 from sqlalchemy.orm import Session
 
 from pipesentinel.identity.models import (
     Organization,
     OrganizationMembership,
     OrganizationProvisioningRequest,
-    User,
 )
 from pipesentinel.identity.organization_schemas import OrganizationProvisionRequest
 from pipesentinel.identity.repository import IdentityAccountRecord
@@ -35,7 +34,8 @@ class OrganizationRepository:
 
     def lock_actor(self, user_id: UUID) -> IdentityAccountRecord:
         row = self._session.execute(
-            select(User.id, User.status).where(User.id == user_id).with_for_update()
+            text("SELECT id, status FROM app.lock_provisioning_actor(:actor_id)"),
+            {"actor_id": user_id},
         ).one_or_none()
         return IdentityAccountRecord(
             user_id, row[0] if row else None, row[1] if row else None
