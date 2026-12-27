@@ -1,9 +1,12 @@
 # ADR 0010: Atomic initial ownership with actor-scoped provisioning receipts
 
-Status: **Proposed for owner review; internal implementation prepared, 2026-12-25.**
-The owner authorized Phase 03.03.3 implementation and offline verification. Migration
-activation, database grants and committed database tests require separate approval.
-The proposal stays outside Alembic's executable `versions` directory.
+Status: **Implemented and locally verified in pipesentinel_test, 2026-12-27;
+final scoped owner acceptance pending.** The owner approved exact isolated migration,
+grants and synthetic verification after preserved-volume endpoint recovery. The
+receipt revision is applied only in that test database. [ADR 0011](0011-constrained-provisioning-lock.md)
+replaces the historical display-name UPDATE proposal with the tested constrained
+function capability. See the [acceptance evidence](../phase03-03-acceptance-review.md).
+Historical alternatives below remain context, not current runtime grants.
 
 ## Concept and decision
 
