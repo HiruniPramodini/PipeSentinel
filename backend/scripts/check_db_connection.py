@@ -11,7 +11,7 @@ def main() -> int:
     try:
         with psycopg.connect(
             host="127.0.0.1",
-            port=55432,
+            port=15432,
             dbname="pipesentinel",
             user="pipesentinel_app",
             password=password,
