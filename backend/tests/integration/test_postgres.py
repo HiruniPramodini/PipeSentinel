@@ -11,6 +11,11 @@ from pathlib import Path
 from uuid import uuid4
 
 import pytest
+from _organization_contract import (
+    assert_isolated_head,
+    require_head_approval,
+    restore_reviewed_grants,
+)
 from alembic import command
 from alembic.autogenerate import compare_metadata
 from alembic.config import Config
@@ -34,6 +39,7 @@ def database() -> Iterator[tuple[Engine, Engine, Config]]:
     runtime = os.environ.get("PIPESENTINEL_TEST_DATABASE_URL")
     if not migration or not runtime:
         pytest.skip("Explicit isolated PostgreSQL test URLs are not configured")
+    require_head_approval()
     urls = validate_test_targets(
         migration, runtime, os.environ.get("PIPESENTINEL_TEST_ALLOW_SCHEMA_CHANGES")
     )
@@ -61,7 +67,7 @@ def database() -> Iterator[tuple[Engine, Engine, Config]]:
                     raise RuntimeError("Actual test database/role identity mismatch")
                 flags = connection.execute(
                     text(
-                        "SELECT rolsuper OR rolcreatedb OR rolcreaterole OR rolbypassrls "
+                        "SELECT rolsuper OR rolcreatedb OR rolcreaterole OR rolreplication OR rolbypassrls "
                         "FROM pg_roles WHERE rolname=current_user"
                     )
                 ).scalar_one()
@@ -92,7 +98,7 @@ def database() -> Iterator[tuple[Engine, Engine, Config]]:
         for key in migration_keys:
             os.environ[key] = migration
         try:
-            command.upgrade(config, "head")
+            assert_isolated_head(engines[0], engines[1], Base.metadata)
             yield engines[0], engines[1], config
         finally:
             for key, value in old.items():
@@ -185,7 +191,7 @@ def test_connectivity_and_metadata(database: tuple[Engine, Engine, Config]) -> N
             connection.execute(
                 text("SELECT version_num FROM app.alembic_version")
             ).scalar_one()
-            == "0001_foundation"
+            == "0002_org_provisioning"
         )
 
 
@@ -442,56 +448,51 @@ def test_runtime_privileges_fail_closed(
 def test_disposable_migration_roundtrip(
     database: tuple[Engine, Engine, Config],
 ) -> None:
-    identity_reads_approved = (
-        os.environ.get("PIPESENTINEL_TEST_IDENTITY_READ_APPROVED")
-        == "pipesentinel_test"
-    )
-    provisioning_approved = (
-        os.environ.get("PIPESENTINEL_TEST_PROVISIONING_APPROVED") == "pipesentinel_test"
-    )
-    if provisioning_approved and not identity_reads_approved:
-        raise RuntimeError("Provisioning test approval requires the identity-read gate")
-    if identity_reads_approved:
-        with database[0].connect() as connection:
-            assert connection.execute(
-                text("SELECT current_database()")
-            ).scalar_one() == ("pipesentinel_test")
+    require_head_approval()
+    with database[0].connect() as connection:
+        for table in Base.metadata.sorted_tables:
+            assert connection.execute(select(table).limit(1)).first() is None, (
+                "Nonempty test domain; stop before downgrade"
+            )
+    command.downgrade(database[2], "0001_foundation")
+    with database[0].connect() as connection:
+        assert (
+            connection.execute(
+                text("SELECT version_num FROM app.alembic_version")
+            ).scalar_one()
+            == "0001_foundation"
+        )
+        assert len(inspect(connection).get_table_names(schema="app")) == 10
+        assert (
+            connection.execute(
+                text("SELECT to_regprocedure('app.lock_provisioning_actor(uuid)')")
+            ).scalar_one()
+            is None
+        )
     command.downgrade(database[2], "base")
     with database[0].connect() as connection:
         assert set(inspect(connection).get_table_names(schema="app")) == {
             "alembic_version"
         }
+    command.upgrade(database[2], "0001_foundation")
+    # Frozen foundation remains closed before the new revision/grants.
+    with database[1].connect() as connection:
+        for table in ("users", "user_identities", "organizations"):
+            for action in ("SELECT", "INSERT", "UPDATE", "DELETE"):
+                assert not connection.execute(
+                    text("SELECT has_table_privilege(current_user,:t,:a)"),
+                    {"t": f"app.{table}", "a": action},
+                ).scalar_one()
+        assert not connection.execute(
+            text(
+                "SELECT has_column_privilege(current_user,'app.users','display_name','UPDATE')"
+            )
+        ).scalar_one()
+        assert not connection.execute(
+            text("SELECT has_column_privilege(current_user,'app.users','id','SELECT')")
+        ).scalar_one()
     command.upgrade(database[2], "head")
-    # The guarded empty-table roundtrip recreates tables with closed ACLs.
-    # Restore approved read columns on the exact target. INSERT columns below
-    # require the separate provisioning grant/test-execution approval gate.
-    if identity_reads_approved:
-        with database[0].begin() as connection:
-            assert connection.execute(
-                text("SELECT current_database()")
-            ).scalar_one() == ("pipesentinel_test")
-            connection.execute(
-                text(
-                    "GRANT SELECT (issuer, subject, user_id) "
-                    "ON TABLE app.user_identities TO pipesentinel_app"
-                )
-            )
-            connection.execute(
-                text("GRANT SELECT (id, status) ON TABLE app.users TO pipesentinel_app")
-            )
-            # Requires separate approval of these exact column grants and committed
-            # provisioning tests before setting the write gate.
-            if provisioning_approved:
-                connection.execute(
-                    text(
-                        "GRANT INSERT (display_name) ON TABLE app.users TO pipesentinel_app"
-                    )
-                )
-                connection.execute(
-                    text(
-                        "GRANT INSERT (user_id, issuer, subject) "
-                        "ON TABLE app.user_identities TO pipesentinel_app"
-                    )
-                )
+    with database[0].begin() as connection:
+        restore_reviewed_grants(connection)
     with database[0].connect() as connection:
-        assert len(inspect(connection).get_table_names(schema="app")) == 10
+        assert len(inspect(connection).get_table_names(schema="app")) == 11

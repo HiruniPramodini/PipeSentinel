@@ -10,6 +10,11 @@ from collections.abc import Iterator
 from uuid import uuid4
 
 import pytest
+from _organization_contract import (
+    assert_head_acl,
+    assert_isolated_head,
+    require_head_approval,
+)
 from sqlalchemy import create_engine, func, insert, inspect, select, text
 from sqlalchemy.engine import Connection, Engine
 from sqlalchemy.exc import DBAPIError
@@ -36,6 +41,7 @@ def resolution_engines() -> Iterator[tuple[Engine, Engine]]:
     runtime = os.environ.get("PIPESENTINEL_TEST_DATABASE_URL")
     if not migration or not runtime:
         pytest.skip("Explicit isolated PostgreSQL test URLs are not configured")
+    require_head_approval()
     urls = validate_test_targets(
         migration, runtime, os.environ.get("PIPESENTINEL_TEST_ALLOW_SCHEMA_CHANGES")
     )
@@ -74,7 +80,7 @@ def resolution_engines() -> Iterator[tuple[Engine, Engine]]:
             } | {"alembic_version"}
             assert connection.execute(
                 text("SELECT version_num FROM app.alembic_version")
-            ).scalars().all() == ["0001_foundation"]
+            ).scalars().all() == ["0002_org_provisioning"]
             for table in Base.metadata.sorted_tables:
                 assert (
                     connection.execute(
@@ -82,6 +88,7 @@ def resolution_engines() -> Iterator[tuple[Engine, Engine]]:
                     ).scalar_one()
                     == 0
                 ), "Unexpected test records; stop"
+        assert_isolated_head(engines[0], engines[1], Base.metadata)
         yield engines[0], engines[1]
     finally:
         for engine in engines:
@@ -236,67 +243,14 @@ def test_runtime_read_privilege_contract(resolution_engines):
         with pytest.raises(expected):
             resolve_account(session, VerifiedPrincipal(ISSUER, str(uuid4())))
         assert not session.in_transaction()
-    allowed_columns = (
-        {
-            ("user_identities", "issuer"),
-            ("user_identities", "subject"),
-            ("user_identities", "user_id"),
-            ("users", "id"),
-            ("users", "status"),
-        }
-        if approved
-        else set()
-    )
-    allowed_insert_columns = (
-        {
-            ("users", "display_name"),
-            ("user_identities", "user_id"),
-            ("user_identities", "issuer"),
-            ("user_identities", "subject"),
-        }
-        if provisioning_approved
-        else set()
-    )
     with resolution_engines[1].connect() as connection:
-        for table in Base.metadata.sorted_tables:
-            for action in ("SELECT", "INSERT", "UPDATE", "DELETE", "TRUNCATE"):
-                assert not connection.execute(
-                    text("SELECT has_table_privilege(current_user, :table, :action)"),
-                    {"table": f"app.{table.name}", "action": action},
-                ).scalar_one()
-            for column in table.columns:
-                for action in ("SELECT", "INSERT", "UPDATE", "REFERENCES"):
-                    expected = (
-                        action == "SELECT"
-                        and (
-                            table.name,
-                            column.name,
-                        )
-                        in allowed_columns
-                    ) or (
-                        action == "INSERT"
-                        and (table.name, column.name) in allowed_insert_columns
-                    )
-                    assert (
-                        connection.execute(
-                            text(
-                                "SELECT has_column_privilege("
-                                "current_user, :table, :column, :action)"
-                            ),
-                            {
-                                "table": f"app.{table.name}",
-                                "column": column.name,
-                                "action": action,
-                            },
-                        ).scalar_one()
-                        == expected
-                    )
+        assert_head_acl(connection, Base.metadata)
     # Actual rejected statements supplement catalog ACL checks. Every attempt has
     # its own transaction, rolled back even if an unexpected privilege lets it run.
     for statement in (
         "SELECT email FROM app.users",
         "SELECT id FROM app.user_identities",
-        "SELECT id FROM app.organizations",
+        "SELECT contact_email FROM app.organizations",
         "SELECT secret_verifier FROM app.producer_credentials",
         "SELECT version_num FROM app.alembic_version",
         (
@@ -317,8 +271,9 @@ def test_runtime_read_privilege_contract(resolution_engines):
             "('00000000-0000-0000-0000-000000000001',"
             "'00000000-0000-0000-0000-000000000001','https://denied.example','denied')"
         ),
-        "INSERT INTO app.organizations (name,slug) VALUES ('Denied synthetic org','denied-org')",
+        "INSERT INTO app.organizations (name,slug,status) VALUES ('Denied synthetic org','denied-org','active')",
         "UPDATE app.users SET status='suspended' WHERE false",
+        "UPDATE app.users SET display_name='denied' WHERE false",
         (
             "UPDATE app.user_identities SET user_id="
             "'00000000-0000-0000-0000-000000000001' WHERE false"

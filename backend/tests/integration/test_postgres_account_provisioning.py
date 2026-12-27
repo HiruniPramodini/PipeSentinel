@@ -14,6 +14,7 @@ from dataclasses import dataclass
 from uuid import uuid4
 
 import pytest
+from _organization_contract import assert_isolated_head, require_head_approval
 from sqlalchemy import create_engine, delete, func, insert, inspect, select, text
 from sqlalchemy.engine import Engine
 from sqlalchemy.exc import IntegrityError, OperationalError
@@ -46,11 +47,12 @@ def provisioning_engines() -> Iterator[tuple[Engine, Engine]]:
     runtime = os.environ.get("PIPESENTINEL_TEST_DATABASE_URL")
     if not migration or not runtime:
         pytest.fail("Explicit test URLs required after provisioning-test approval")
+    require_head_approval()
     urls = validate_test_targets(
         migration, runtime, os.environ.get("PIPESENTINEL_TEST_ALLOW_SCHEMA_CHANGES")
     )
     assert all(
-        url.database == "pipesentinel_test" and url.port == 55432 for url in urls
+        url.database == "pipesentinel_test" and url.port == 15432 for url in urls
     )
     engines = tuple(
         create_engine(
@@ -111,7 +113,7 @@ def provisioning_engines() -> Iterator[tuple[Engine, Engine]]:
             } | {("app", "alembic_version", "pipesentinel_migrator")}
             assert connection.execute(
                 text("SELECT version_num FROM app.alembic_version")
-            ).scalars().all() == ["0001_foundation"]
+            ).scalars().all() == ["0002_org_provisioning"]
             assert (
                 connection.execute(
                     text(
@@ -144,6 +146,7 @@ def provisioning_engines() -> Iterator[tuple[Engine, Engine]]:
                     ),
                     {"table": f"app.{table}", "column": column},
                 ).scalar_one()
+        assert_isolated_head(engines[0], engines[1], Base.metadata)
         yield engines[0], engines[1]
     finally:
         for engine in engines:
