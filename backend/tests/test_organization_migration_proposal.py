@@ -18,8 +18,8 @@ from pipesentinel.identity.models import OrganizationProvisioningRequest
 from pipesentinel.platform.database.base import Base
 
 ROOT = Path(__file__).resolve().parents[1]
-PROPOSAL = ROOT / "migrations/proposals/0002_org_provisioning.py"
-ARTIFACT = PROPOSAL.with_suffix(".sql")
+PROPOSAL = ROOT / "migrations/versions/0002_org_provisioning.py"
+ARTIFACT = ROOT / "migrations/proposals/0002_org_provisioning.sql"
 
 
 def load_proposal():
@@ -53,10 +53,10 @@ def render_proposal():
     )
 
 
-def test_proposal_is_not_an_executable_alembic_head():
+def test_prepared_revision_is_the_single_guarded_alembic_head():
     assert ScriptDirectory.from_config(
         Config(str(ROOT / "alembic.ini"))
-    ).get_heads() == ["0001_foundation"]
+    ).get_heads() == ["0002_org_provisioning"]
     module = load_proposal()
     assert module.down_revision == "0001_foundation"
     assert module.revision == "0002_org_provisioning"
@@ -77,6 +77,22 @@ def test_offline_sql_matches_review_artifact_and_model_constraints():
         assert f"CONSTRAINT {constraint.name} " in sql
         assert f"CONSTRAINT {constraint.name} " in model_sql
     assert sql.count("ON DELETE RESTRICT") == 3
+
+
+def test_lock_function_has_fixed_body_and_closed_execution_defaults():
+    sql = render_proposal()
+    assert "CREATE FUNCTION app.lock_provisioning_actor(actor_id uuid)" in sql
+    assert "VOLATILE STRICT SECURITY DEFINER PARALLEL UNSAFE" in sql
+    assert "SET search_path = pg_catalog, pg_temp" in sql
+    assert "FROM app.users AS u" in sql and "WHERE u.id = actor_id" in sql
+    assert "FOR UPDATE OF u" in sql
+    assert (
+        "REVOKE ALL ON FUNCTION app.lock_provisioning_actor(uuid) FROM PUBLIC, pipesentinel_app"
+        in sql
+    )
+    body = sql.split("AS $function$", 1)[1].split("$function$", 1)[0]
+    assert not re.search(r"\b(INSERT|DELETE|EXECUTE|SET|CREATE|ALTER)\b", body)
+    assert "UPDATE" not in body.replace("FOR UPDATE OF u", "")
 
 
 @pytest.mark.parametrize(
@@ -198,22 +214,24 @@ def test_empty_downgrade_locks_then_drops_only_receipts():
         patch.object(module, "_confirmed_test_target"),
         patch.object(module.op, "get_context", return_value=MagicMock(as_sql=False)),
         patch.object(module.op, "get_bind", return_value=binding),
+        patch.object(module.op, "execute") as execute,
         patch.object(module.op, "drop_table") as drop,
     ):
         module.downgrade()
     assert "LOCK TABLE" in str(binding.execute.call_args_list[0].args[0])
+    execute.assert_called_once_with("DROP FUNCTION app.lock_provisioning_actor(uuid)")
     drop.assert_called_once_with("organization_provisioning_requests", schema="app")
 
 
 def test_proposed_grants_are_exact_column_capabilities_not_table_grants():
-    sql = (PROPOSAL.parent / "0002_org_provisioning_grants.sql").read_text(
+    sql = (ARTIFACT.parent / "0002_org_provisioning_grants.sql").read_text(
         encoding="utf-8"
     )
     grants = {
         " ".join(statement.split()) for statement in re.findall(r"GRANT\s+[^;]+;", sql)
     }
     assert grants == {
-        "GRANT UPDATE (display_name) ON TABLE app.users TO pipesentinel_app;",
+        "GRANT EXECUTE ON FUNCTION app.lock_provisioning_actor(uuid) TO pipesentinel_app;",
         "GRANT SELECT (id, status) ON TABLE app.organizations TO pipesentinel_app;",
         "GRANT INSERT (name, slug) ON TABLE app.organizations TO pipesentinel_app;",
         "GRANT SELECT (id, organization_id, user_id, role, status) ON TABLE app.organization_memberships TO pipesentinel_app;",

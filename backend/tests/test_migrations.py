@@ -14,12 +14,12 @@ ROOT = Path(__file__).resolve().parents[1]
 def test_initial_revision_and_offline_sql(monkeypatch: pytest.MonkeyPatch) -> None:
     output = StringIO()
     config = Config(str(ROOT / "alembic.ini"), output_buffer=output)
-    assert ScriptDirectory.from_config(config).get_heads() == ["0001_foundation"]
+    assert ScriptDirectory.from_config(config).get_heads() == ["0002_org_provisioning"]
     monkeypatch.setenv(
         "MIGRATION_DATABASE_URL",
-        "postgresql+psycopg://pipesentinel_migrator:dummy@127.0.0.1:55432/pipesentinel",
+        "postgresql+psycopg://pipesentinel_migrator:dummy@127.0.0.1:15432/pipesentinel",
     )
-    command.upgrade(config, "head", sql=True)
+    command.upgrade(config, "0001_foundation", sql=True)
     sql = output.getvalue()
     assert sql.count("CREATE TABLE app.") == 10  # nine models + Alembic version
     assert "CREATE SCHEMA" not in sql
@@ -32,6 +32,21 @@ def test_initial_revision_and_offline_sql(monkeypatch: pytest.MonkeyPatch) -> No
     assert "dummy" not in sql
     artifact = (ROOT / "migrations/0001_foundation.sql").read_text(encoding="utf-8")
     assert [line.rstrip() for line in sql.splitlines()] == artifact.splitlines()
+
+
+def test_prepared_head_sql_is_additive_and_has_no_runtime_grants(monkeypatch):
+    output = StringIO()
+    config = Config(str(ROOT / "alembic.ini"), output_buffer=output)
+    monkeypatch.setenv(
+        "MIGRATION_DATABASE_URL",
+        "postgresql+psycopg://pipesentinel_migrator:dummy@127.0.0.1:15432/pipesentinel_test",
+    )
+    command.upgrade(config, "head", sql=True)
+    sql = output.getvalue()
+    assert sql.count("CREATE TABLE app.") == 11
+    assert sql.count("CREATE FUNCTION app.lock_provisioning_actor") == 1
+    assert "GRANT " not in sql and "DROP " not in sql
+    assert "0002_org_provisioning" in sql
 
 
 @pytest.mark.parametrize(
