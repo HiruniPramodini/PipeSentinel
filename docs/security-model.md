@@ -1,5 +1,7 @@
 # Security model
 
+**2026-12-27 current verification:** [Phase 03.03 evidence](phase03-03-acceptance-review.md) records preserved-volume recovery on 15432, the test-only receipt/function migration and exact grants, 78 PostgreSQL passes and 353 full-suite passes. Historical smaller-suite/55432 and pending-execution descriptions below remain chronology. General authorization/RLS/shared-deployment gates remain open; the [03.04 plan](phase03-04-organization-action-policy-plan.md) is for owner review only.
+
 Status: Phase 02 locally verified and owner accepted. Phase 03.01 architecture direction and Phase 03.02 bearer-token verification are owner accepted. Explicit access-token type validation, JWKS response-size/global refresh bounds and deployment/proxy log-redaction verification remain gaps. OIDC provider deployment, browser session/callback flow, identity lifecycle and all authorization remain future work. Zero tables have RLS enabled; tenant isolation is not established. Development future-table default grants remain gated and unchanged. See [Phase 02 review](phase02-review.md).
 
 ## Purpose, threats and trust boundaries

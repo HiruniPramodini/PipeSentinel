@@ -1,5 +1,9 @@
 # System architecture
 
+**2026-12-27 current verification:** [Phase 03.03 evidence](phase03-03-acceptance-review.md) records preserved-volume recovery on 15432, the test-only receipt/function migration and exact grants, 78 PostgreSQL passes and 353 full-suite passes. Historical smaller-suite/55432 and pending-execution descriptions below remain chronology. General authorization/RLS/shared-deployment gates remain open; the [03.04 plan](phase03-04-organization-action-policy-plan.md) is for owner review only.
+
+**2026-12-27 review gate:** [Activation preparation review](phase03-03-activation-preparation-review.md) records the current preparation authorization, the historical workspace-policy conflict and lifecycle scope. The owner has since confirmed explicit workspace grants for every human and deferred lifecycle adapters/linking/status work; see the [port-migration checkpoint](postgres-host-port-migration.md#accepted-owner-decisions). Live execution and later phases remain gated.
+
 Status: accepted architecture with locally verified Phase 02 persistence/lifecycle/readiness and nine-table schema. Authorization, scoped ingestion, workers and RLS remain missing. See [Phase 02 review](phase02-review.md).
 
 ## Boundaries and deployment
@@ -97,7 +101,7 @@ See [environment assessment](development-environment.md), [acceptance criteria](
 
 See [database design](database-design.md) and [ADR 0008](adr/0008-organization-saas-model.md). One organization is the tenant; `organization_id` is canonical ownership. A workspace belongs to exactly one organization. Use a shared PostgreSQL database and shared `app` schema, scoped uniqueness and composite ownership references. Global users and verified issuer/subject identities are explicitly separate from tenant-owned records.
 
-Owners/admins have organization-wide access subject to lifecycle/action rules; admins cannot manage owners. Ordinary organization members need explicit workspace operator/viewer grants. Revoked memberships override grants. Producer credentials are separate machine principals in one organization/workspace with explicit pipeline `observations:write` grants; human management roles do not grant ingestion.
+Owners/admins have action-specific organization-management permissions; admins cannot manage owners. Every human, including owners/admins, needs an explicit workspace operator/viewer grant for pipeline and incident access. Revoked memberships override grants. Producer credentials are separate machine principals in one organization/workspace with explicit pipeline `observations:write` grants; human management roles do not grant ingestion.
 
 Resolve trusted context from verified identity/credential, then check action and resource ownership. Carry context through services, persistence, work items and evidence/artifact access. Planned transaction-local RLS must protect reads/writes alongside application workspace checks and composite constraints. Organization-only filtering cannot enforce sibling-workspace permissions. Global lookup, worker discovery and maintenance require narrow access paths. Nine ORM table definitions and an applied migration exist; tenant tables are deployed in development/test, but no authorization subsystem, scoped ingestion or RLS policies are implemented. A bootstrap workspace is not a bypass.
 

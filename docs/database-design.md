@@ -1,4 +1,8 @@
 PipeSentinel Database Design
+
+**2026-12-27 current verification:** [Phase 03.03 evidence](phase03-03-acceptance-review.md) records preserved-volume recovery on 15432, the test-only receipt/function migration and exact grants, 78 PostgreSQL passes and 353 full-suite passes. Historical smaller-suite/55432 and pending-execution descriptions below remain chronology. General authorization/RLS/shared-deployment gates remain open; the [03.04 plan](phase03-04-organization-action-policy-plan.md) is for owner review only.
+
+**2026-12-27 review gate:** [Activation preparation review](phase03-03-activation-preparation-review.md) records the current preparation authorization, the historical workspace-policy conflict and lifecycle scope. The owner has since confirmed explicit workspace grants for every human and deferred lifecycle adapters/linking/status work; see the [port-migration checkpoint](postgres-host-port-migration.md#accepted-owner-decisions). Live execution and later phases remain gated.
 Phase: 02.10 — Tenant ownership and authorization design
 Status: Phase 02 nine-table foundation implemented and verified in development and isolated PostgreSQL at 0001_foundation. Authorization/RLS and the action matrix remain Phase 03 proposals, not enforced behavior. See [Phase 02 review](phase02-review.md).
 1. Architecture and conventions
@@ -75,7 +79,7 @@ updated_at	TIMESTAMPTZ	NN	Modification time
 - UNIQUE (organization_id, slug); UNIQUE (organization_id, id).
 - Workspaces cannot transfer between organizations in v0.1.
 7. Workspace memberships
-Explicit workspace grants for ordinary organization members.
+Explicit workspace grants for every human, including organization owners and administrators.
 Column	Data type	Constraints / default	Description
 id	UUID	PK	Grant ID
 organization_id	UUID	NN	Tenant
@@ -89,7 +93,7 @@ updated_at	TIMESTAMPTZ	NN	Modification time
 - Composite FK (organization_id, organization_membership_id) → organization_memberships(organization_id, id).
 - UNIQUE (workspace_id, organization_membership_id).
 - CHECK role and status against the listed values.
-- All applicable user, organization, membership, workspace and grant statuses must permit an action. Owners/admins have organization-wide access subject to lifecycle and action rules.
+- All applicable user, organization, membership, workspace and grant statuses must permit an action. Owners/admins have action-specific organization-management permissions. Pipeline and incident access requires explicit workspace grants for every human, including owners/admins.
 8. Pipelines
 Registered external pipeline identities; execution details are separate.
 Column	Data type	Constraints / default	Description
@@ -168,12 +172,12 @@ Action	Owner	Admin	Operator	Viewer	Producer
 Transfer ownership / manage owners	Yes	No	No	No	No
 Manage non-owner members	Yes	Yes	No	No	No
 Create workspaces	Yes	Yes	No	No	No
-Manage pipelines	Yes	Yes	Scoped	No	No
-View monitoring results	Yes	Yes	Scoped	Scoped	No
-Manage incidents (future)	Yes	Yes	Scoped	No	No
+Manage pipelines	Workspace operator grant	Workspace operator grant	Scoped	No	No
+View monitoring results	Workspace grant	Workspace grant	Scoped	Scoped	No
+Manage incidents (future)	Workspace operator grant	Workspace operator grant	Scoped	No	No
 Manage producer credentials	Yes	Yes	No	No	No
 Submit observations	No	No	No	No	Scoped
-Ordinary members have no workspace access without a grant. Platform administrative access is separate from customer roles.
+No human, including an owner/admin, has pipeline/incident access without the applicable workspace grant. Platform administrative access is separate from customer roles.
 
 Proposed persistence contract:
 - Verify human identity or producer credential; resolve trusted tenant and workspace scope.

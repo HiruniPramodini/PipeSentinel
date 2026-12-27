@@ -1,5 +1,7 @@
 # Testing, evaluation and quality strategy
 
+**2026-12-27 current verification:** [Phase 03.03 evidence](phase03-03-acceptance-review.md) records preserved-volume recovery on 15432, the test-only receipt/function migration and exact grants, 78 PostgreSQL passes and 353 full-suite passes. Historical smaller-suite/55432 and pending-execution descriptions below remain chronology. General authorization/RLS/shared-deployment gates remain open; the [03.04 plan](phase03-04-organization-action-policy-plan.md) is for owner review only.
+
 Status: proposed broader strategy with owner-accepted Phase 02 evidence and implemented Phase 03.02 authentication checks. Phase 03 authorization/RLS and load/recovery targets remain unverified. See [review](phase02-review.md).
 
 ## Layers and responsibilities
