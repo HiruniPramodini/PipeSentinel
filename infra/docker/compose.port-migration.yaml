@@ -1,0 +1,6 @@
+# Controlled recreation only; combine with compose.yaml after owner approval.
+# Require the exact existing initialized volume. Never allocate replacement storage.
+volumes:
+  postgres_data:
+    external: true
+    name: pipesentinel-dev_postgres_data
