@@ -1,5 +1,9 @@
 # Phase 03.03.3 organization provisioning: implementation and owner review
 
+**Completed verification supersedes historical gates below, 2026-12-27:** owner-approved 15432 recovery and isolated migration/grants succeeded. All 78 PostgreSQL cases and 353 full-suite tests pass. See [final evidence and owner acceptance checklist](phase03-03-acceptance-review.md). The earlier preparation/failure narrative is preserved; 03.04 implementation remains unauthorized.
+
+**Historical checkpoint:** activation preparation and the replacement lock-capability proposal are now documented in [the 2026-12-27 preparation review](phase03-03-activation-preparation-review.md). Original hashes/grants/results below describe the earlier artifacts. The revision link follows its new prepared location; live execution remains unapproved.
+
 **CODEX ASSISTED — internal implementation/offline verification completed for owner
 review, 2026-12-25. No migration, grant or database write executed.**
 
@@ -28,7 +32,7 @@ accepted-but-uncommitted identity work and an unrelated untracked item were pres
 | [organization_schemas.py](../backend/src/pipesentinel/identity/organization_schemas.py) | Strict frozen request DTO and validators already implemented; retained. |
 | [organization_repository.py](../backend/src/pipesentinel/identity/organization_repository.py) | Actor lock, scoped receipt lookup and three insert methods already implemented; retained. |
 | [organization_services.py](../backend/src/pipesentinel/identity/organization_services.py) | Main atomic/retry flow already implemented. Added explicit locked-actor equality check and suppressed serializer input warnings before revalidation. |
-| [migration proposal](../backend/migrations/proposals/0002_org_provisioning.py) | Additive migration and guarded downgrade already drafted. Froze CHECK names with `op.f` to prevent naming-convention duplication. Kept outside `versions`. |
+| [migration proposal](../backend/migrations/versions/0002_org_provisioning.py) | Additive migration and guarded downgrade already drafted. Froze CHECK names with `op.f` to prevent naming-convention duplication. Kept outside `versions`. |
 | [test_database.py](../backend/tests/test_database.py) | Expected pending model count was already updated from nine to ten. Retained; this is a model test, not a live-schema claim. |
 | [organization unit tests](../backend/tests/test_organization_provisioning.py) | Initial **54 tests passed** on audit. Retained all cases; added same-actor lock, query/lock projection, commit-failure and malformed-model warning coverage. |
 
@@ -126,7 +130,7 @@ slice; no expiration/cleanup job is enabled. The receipt is not an audit system.
 
 Files kept in **migrations/proposals**, not discovered as Alembic revisions:
 
-- [0002_org_provisioning.py](../backend/migrations/proposals/0002_org_provisioning.py):
+- [0002_org_provisioning.py](../backend/migrations/versions/0002_org_provisioning.py):
   proposed revision `0002_org_provisioning`, down-revision `0001_foundation`. Live
   upgrade requires exact test target, migrator, schema owner, restricted flags and
   exact schema/org approval markers. It creates only the receipt table and closes

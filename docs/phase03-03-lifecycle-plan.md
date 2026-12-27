@@ -1,5 +1,14 @@
 # Phase 03.03 identity, account and organization lifecycle plan
 
+**Owner-approved scope clarification, 2026-12-27:** the original broad design below
+is retained as history. HTTP adapters are deferred to 03.08; successful identity
+linking and global status-management workflows to separately authorized v0.7 lifecycle
+work. Fresh proof/one-use intent/operator authority/audit/owner-continuity requirements
+remain mandatory before those features. This deferral does not waive current inactive
+account denial, verified ownership, default-deny policies, atomicity or live database
+verification. Every human, including owners/admins, needs explicit workspace grants.
+See the [current endpoint and scope checkpoint](postgres-host-port-migration.md).
+
 **Status: proposal for owner review, 2026-12-24. CODEX ASSISTED documentation only.**
 The owner authorized design and implementation planning in this request. Practical
 implementation, migration execution, database privilege changes and later Phase 03
