@@ -8,7 +8,7 @@ from pydantic import ValidationError
 
 from pipesentinel.platform.config import Settings, get_settings
 
-VALID_DATABASE_URL = "postgresql+psycopg://test:test@localhost:55432/testdb"
+VALID_DATABASE_URL = "postgresql+psycopg://test:test@localhost:15432/testdb"
 
 
 # Environment isolation fixture

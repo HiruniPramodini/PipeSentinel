@@ -9,8 +9,8 @@ import pytest
 
 from pipesentinel.platform.database.safety import validate_test_targets
 
-MIGRATION = "postgresql+psycopg://pipesentinel_migrator:dummy@127.0.0.1:55432/"
-RUNTIME = "postgresql+psycopg://pipesentinel_app:dummy@127.0.0.1:55432/"
+MIGRATION = "postgresql+psycopg://pipesentinel_migrator:dummy@127.0.0.1:15432/"
+RUNTIME = "postgresql+psycopg://pipesentinel_app:dummy@127.0.0.1:15432/"
 
 
 @pytest.mark.parametrize("database", ["pipesentinel_test", "pipesentinel_test_phase02"])
@@ -51,7 +51,7 @@ def test_accept_explicit_disposable_target(database: str) -> None:
             "pipesentinel_test",
         ),
         (
-            MIGRATION.replace("55432", "55433") + "pipesentinel_test",
+            MIGRATION.replace("15432", "15433") + "pipesentinel_test",
             RUNTIME + "pipesentinel_test",
             "pipesentinel_test",
         ),

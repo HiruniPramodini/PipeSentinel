@@ -11,9 +11,9 @@ from pydantic import ValidationError
 from pipesentinel.platform.config import MigrationSettings, Settings
 
 MIGRATION = (
-    "postgresql+psycopg://pipesentinel_migrator:synthetic@127.0.0.1:55432/pipesentinel"
+    "postgresql+psycopg://pipesentinel_migrator:synthetic@127.0.0.1:15432/pipesentinel"
 )
-OTHER = "postgresql+psycopg://other:synthetic@127.0.0.1:55432/pipesentinel"
+OTHER = "postgresql+psycopg://other:synthetic@127.0.0.1:15432/pipesentinel"
 
 
 def test_migration_canonical_dotenv_beats_stale_legacy(tmp_path: Path) -> None:
