@@ -7,15 +7,21 @@ pipesentinel_test database. Do not run alongside migration roundtrips/other suit
 
 import os
 import threading
+import time
 from collections.abc import Iterator
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from uuid import UUID, uuid4
 
 import pytest
+from _organization_contract import (
+    assert_head_acl,
+    assert_isolated_head,
+    require_head_approval,
+)
 from sqlalchemy import create_engine, delete, func, insert, select, text
 from sqlalchemy.engine import Engine
-from sqlalchemy.exc import DBAPIError, OperationalError
+from sqlalchemy.exc import DBAPIError, IntegrityError, OperationalError
 from sqlalchemy.orm import Session
 
 from pipesentinel.identity.errors import (
@@ -58,11 +64,12 @@ def organization_engines() -> Iterator[tuple[Engine, Engine]]:
     runtime = os.environ.get("PIPESENTINEL_TEST_DATABASE_URL")
     if not migration or not runtime:
         pytest.fail("Explicit isolated test URLs required")
+    require_head_approval()
     urls = validate_test_targets(
         migration, runtime, os.environ.get("PIPESENTINEL_TEST_ALLOW_SCHEMA_CHANGES")
     )
     assert all(
-        url.database == "pipesentinel_test" and url.port == 55432 for url in urls
+        url.database == "pipesentinel_test" and url.port == 15432 for url in urls
     )
     engines = tuple(
         create_engine(
@@ -115,6 +122,7 @@ def organization_engines() -> Iterator[tuple[Engine, Engine]]:
                     ).scalar_one()
                     == 0
                 ), "Unexpected records; stop"
+        assert_isolated_head(engines[0], engines[1], Base.metadata)
         yield engines[0], engines[1]
     finally:
         for engine in engines:
@@ -414,76 +422,8 @@ def test_model_construct_cannot_bypass_request_validation(
 
 
 def test_effective_permissions_and_actual_denials(organization_engines):
-    allowed = {
-        "SELECT": {
-            ("users", "id"),
-            ("users", "status"),
-            ("user_identities", "issuer"),
-            ("user_identities", "subject"),
-            ("user_identities", "user_id"),
-            ("organizations", "id"),
-            ("organizations", "status"),
-            *(
-                ("organization_memberships", column)
-                for column in ("id", "organization_id", "user_id", "role", "status")
-            ),
-            *(
-                ("organization_provisioning_requests", column)
-                for column in (
-                    "creator_user_id",
-                    "request_key",
-                    "name",
-                    "slug",
-                    "organization_id",
-                )
-            ),
-        },
-        "INSERT": {
-            ("users", "display_name"),
-            *(
-                ("user_identities", column)
-                for column in ("user_id", "issuer", "subject")
-            ),
-            ("organizations", "name"),
-            ("organizations", "slug"),
-            *(
-                ("organization_memberships", column)
-                for column in ("organization_id", "user_id", "role")
-            ),
-            *(
-                ("organization_provisioning_requests", column)
-                for column in (
-                    "creator_user_id",
-                    "request_key",
-                    "name",
-                    "slug",
-                    "organization_id",
-                )
-            ),
-        },
-        "UPDATE": {("users", "display_name")},
-    }
     with organization_engines[1].connect() as connection:
-        for table in Base.metadata.tables.values():
-            for column in table.columns:
-                for action in ("SELECT", "INSERT", "UPDATE", "REFERENCES"):
-                    assert connection.execute(
-                        text(
-                            "SELECT has_column_privilege(current_user,:table,:column,:action)"
-                        ),
-                        {
-                            "table": f"app.{table.name}",
-                            "column": column.name,
-                            "action": action,
-                        },
-                    ).scalar_one() == (
-                        (table.name, column.name) in allowed.get(action, set())
-                    )
-            for action in ("SELECT", "INSERT", "UPDATE", "DELETE", "TRUNCATE"):
-                assert not connection.execute(
-                    text("SELECT has_table_privilege(current_user,:table,:action)"),
-                    {"table": f"app.{table.name}", "action": action},
-                ).scalar_one()
+        assert_head_acl(connection, Base.metadata)
     for statement in (
         "SELECT contact_email FROM app.organizations",
         "SELECT id FROM app.organization_provisioning_requests",
@@ -491,9 +431,265 @@ def test_effective_permissions_and_actual_denials(organization_engines):
         "INSERT INTO app.organizations(name,slug,status) VALUES ('Denied','denied','active')",
         "UPDATE app.organization_memberships SET role='admin' WHERE false",
         "UPDATE app.users SET status='suspended' WHERE false",
+        "UPDATE app.users SET display_name='denied' WHERE false",
+        "SELECT id,status FROM app.users FOR UPDATE",
+        "ALTER FUNCTION app.lock_provisioning_actor(uuid) SECURITY INVOKER",
+        "CREATE TABLE app.denied_lock_table (id uuid)",
         "DELETE FROM app.organization_provisioning_requests WHERE false",
     ):
         with organization_engines[1].connect() as connection:
             with pytest.raises(DBAPIError) as failure:
                 connection.execute(text(statement))
             assert failure.value.orig.sqlstate == "42501"
+
+
+def test_function_owner_body_and_execution_acl(organization_engines):
+    with organization_engines[0].connect() as connection:
+        row = connection.execute(
+            text("""
+            SELECT pg_get_userbyid(p.proowner), p.prosecdef, p.provolatile,
+                   p.proisstrict, p.proparallel, p.proconfig, p.prosrc
+            FROM pg_proc p
+            WHERE p.oid='app.lock_provisioning_actor(uuid)'::regprocedure
+        """)
+        ).one()
+        assert tuple(row[:5]) == ("pipesentinel_migrator", True, "v", True, "u")
+        assert row[5] == ["search_path=pg_catalog, pg_temp"]
+        assert "FROM app.users AS u" in row[6] and "FOR UPDATE OF u" in row[6]
+        acl = connection.execute(
+            text("""
+            SELECT CASE WHEN a.grantee=0 THEN 'PUBLIC' ELSE pg_get_userbyid(a.grantee) END,
+                   a.privilege_type, a.is_grantable
+            FROM pg_proc p CROSS JOIN LATERAL aclexplode(p.proacl) a
+            WHERE p.oid='app.lock_provisioning_actor(uuid)'::regprocedure
+        """)
+        ).all()
+        assert set(acl) == {
+            ("pipesentinel_migrator", "EXECUTE", False),
+            ("pipesentinel_app", "EXECUTE", False),
+        }
+
+
+def test_runtime_cannot_modify_any_seeded_user(organization_engines, make_scenario):
+    actors = [make_scenario(), make_scenario()]
+    for actor in actors:
+        for column, value in (("display_name", "denied"), ("status", "suspended")):
+            with organization_engines[1].connect() as connection:
+                with pytest.raises(DBAPIError) as failure:
+                    connection.execute(
+                        text(f"UPDATE app.users SET {column}=:value WHERE id=:id"),
+                        {"value": value, "id": actor.actor_id},
+                    )
+                assert failure.value.orig.sqlstate == "42501"
+    with organization_engines[0].connect() as connection:
+        for actor in actors:
+            assert connection.execute(
+                select(User.display_name, User.status).where(User.id == actor.actor_id)
+            ).one() == (actor.marker, "active")
+
+
+def test_function_returns_only_fixed_projection_and_restores_role(
+    organization_engines, make_scenario
+):
+    scenario = make_scenario()
+    with organization_engines[1].connect() as connection:
+        connection.execute(text("SET LOCAL search_path TO pg_temp,public"))
+        result = connection.execute(
+            text("SELECT * FROM app.lock_provisioning_actor(:id)"),
+            {"id": scenario.actor_id},
+        )
+        assert list(result.keys()) == ["id", "status"]
+        assert result.one() == (scenario.actor_id, "active")
+        assert (
+            connection.execute(text("SELECT current_user")).scalar_one()
+            == "pipesentinel_app"
+        )
+        for actor_id in (None, uuid4()):
+            assert (
+                connection.execute(
+                    text("SELECT * FROM app.lock_provisioning_actor(:id)"),
+                    {"id": actor_id},
+                ).all()
+                == []
+            )
+
+
+@pytest.mark.parametrize("finish", ["commit", "rollback", "close"])
+def test_lock_blocks_status_update_and_releases_on_pool_return(
+    organization_engines, make_scenario, finish
+):
+    scenario = make_scenario()
+    # A one-connection pool makes physical connection reuse explicit.
+    engine = create_engine(
+        organization_engines[1].url,
+        pool_size=1,
+        max_overflow=0,
+        hide_parameters=True,
+        connect_args={"connect_timeout": 3},
+    )
+    try:
+        with engine.connect() as holder:
+            pid = holder.execute(text("SELECT pg_backend_pid()")).scalar_one()
+            assert holder.execute(
+                text("SELECT * FROM app.lock_provisioning_actor(:id)"),
+                {"id": scenario.actor_id},
+            ).one() == (scenario.actor_id, "active")
+            with organization_engines[0].connect() as writer:
+                writer.execute(text("SET LOCAL lock_timeout='100ms'"))
+                with pytest.raises(DBAPIError) as failure:
+                    writer.execute(
+                        text("UPDATE app.users SET status='suspended' WHERE id=:id"),
+                        {"id": scenario.actor_id},
+                    )
+                assert failure.value.orig.sqlstate == "55P03"
+            if finish != "close":
+                getattr(holder, finish)()
+        with engine.connect() as reused:
+            assert reused.execute(text("SELECT pg_backend_pid()")).scalar_one() == pid
+        with organization_engines[0].begin() as writer:
+            writer.execute(text("SET LOCAL lock_timeout='100ms'"))
+            writer.execute(
+                text("UPDATE app.users SET status='suspended' WHERE id=:id"),
+                {"id": scenario.actor_id},
+            )
+        with pytest.raises(AccountUnavailable):
+            call(organization_engines[1], scenario, scenario.command())
+    finally:
+        engine.dispose()
+
+
+def test_status_committed_while_creator_waits_is_rechecked(
+    organization_engines, make_scenario, monkeypatch
+):
+    scenario = make_scenario()
+    entered = threading.Event()
+    pids = []
+    original = OrganizationRepository.lock_actor
+
+    def observed(self, actor_id):
+        pids.append(self._session.execute(text("SELECT pg_backend_pid()")).scalar_one())
+        entered.set()
+        return original(self, actor_id)
+
+    monkeypatch.setattr(OrganizationRepository, "lock_actor", observed)
+    with organization_engines[0].connect() as writer:
+        writer.execute(
+            text("UPDATE app.users SET status='suspended' WHERE id=:id"),
+            {"id": scenario.actor_id},
+        )
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            future = pool.submit(
+                call, organization_engines[1], scenario, scenario.command()
+            )
+            try:
+                assert entered.wait(2)
+                deadline = time.monotonic() + 2
+                with organization_engines[0].connect() as observer:
+                    while not observer.execute(
+                        text("SELECT cardinality(pg_blocking_pids(:pid))>0"),
+                        {"pid": pids[0]},
+                    ).scalar_one():
+                        assert time.monotonic() < deadline, (
+                            "Creator did not block on the status writer"
+                        )
+                        time.sleep(0.01)
+                writer.commit()
+                with pytest.raises(AccountUnavailable):
+                    future.result(timeout=5)
+            finally:
+                writer.rollback()
+    assert counts(organization_engines[0]) == (0, 0, 0)
+
+
+@pytest.mark.parametrize(
+    "case",
+    [
+        "actor-key",
+        "organization",
+        "creator",
+        "organization-fk",
+        "membership",
+        "blank-name",
+        "bad-slug",
+    ],
+)
+def test_receipt_constraints_are_enforced_by_postgres(
+    organization_engines, make_scenario, case
+):
+    scenario = make_scenario()
+    command = scenario.command()
+    result = call(organization_engines[1], scenario, command)
+    with organization_engines[0].connect() as connection:
+        # All extra fixtures and the failed write live in a rollback-only transaction.
+        other_org = connection.execute(
+            insert(Organization)
+            .values(name="Synthetic", slug=scenario.marker + "-other")
+            .returning(Organization.id)
+        ).scalar_one()
+        connection.execute(
+            insert(OrganizationMembership).values(
+                organization_id=other_org, user_id=scenario.actor_id, role="owner"
+            )
+        )
+        values = {
+            "creator_user_id": scenario.actor_id,
+            "request_key": uuid4(),
+            "name": "Synthetic",
+            "slug": scenario.marker,
+            "organization_id": other_org,
+        }
+        expected = "23503"
+        if case == "actor-key":
+            values["request_key"] = command.request_key
+            expected = "23505"
+        elif case == "organization":
+            values["organization_id"] = result.organization_id
+            expected = "23505"
+        elif case == "creator":
+            values["creator_user_id"] = uuid4()
+        elif case == "organization-fk":
+            values["organization_id"] = uuid4()
+        elif case == "membership":
+            connection.execute(
+                delete(OrganizationMembership).where(
+                    OrganizationMembership.organization_id == other_org
+                )
+            )
+        elif case == "blank-name":
+            values["name"] = " "
+            expected = "23514"
+        else:
+            values["slug"] = "BAD"
+            expected = "23514"
+        with pytest.raises(IntegrityError) as failure, connection.begin_nested():
+            connection.execute(insert(OrganizationProvisioningRequest).values(**values))
+        assert failure.value.orig.sqlstate == expected
+
+
+def test_receipt_restricts_parent_deletion(organization_engines, make_scenario):
+    scenario = make_scenario()
+    result = call(organization_engines[1], scenario, scenario.command())
+    with organization_engines[0].connect() as connection:
+        for model, predicate in (
+            (User, User.id == scenario.actor_id),
+            (Organization, Organization.id == result.organization_id),
+            (
+                OrganizationMembership,
+                OrganizationMembership.id == result.owner_membership_id,
+            ),
+        ):
+            with pytest.raises(IntegrityError) as failure, connection.begin_nested():
+                connection.execute(delete(model).where(predicate))
+            assert failure.value.orig.sqlstate == "23001"  # restrict_violation
+            assert failure.value.orig.diag.schema_name == "app"
+            if model is OrganizationMembership:
+                assert (
+                    failure.value.orig.diag.constraint_name
+                    == "fk_org_provisioning_creator_membership"
+                )
+            assert (
+                connection.execute(
+                    select(func.count()).select_from(model).where(predicate)
+                ).scalar_one()
+                == 1
+            )
