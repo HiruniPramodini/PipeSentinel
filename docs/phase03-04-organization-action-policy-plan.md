@@ -1,8 +1,18 @@
 # Phase 03.04 organization action policy — owner implementation plan
 
+**Formal Phase 03.04 scoped acceptance, 2026-12-28:** the owner accepted 03.04.1–03.04.7 within the approved assessment-only scope after review of the complete implementation record and checklist. Verification evidence: 530 tests passed, zero failures/skips; 106 PostgreSQL integration cases, including 28 new cases; 149 new unit tests. Ruff, formatting, mypy, dependency compatibility, lockfile and documentation checks passed. Isolated database preflight/post-test verification passed; approved migration hashes and exact runtime privileges were unchanged. One existing Starlette/HTTPX deprecation warning remains. See [implementation evidence](phase03-04-implementation-review.md). No new writers, directory listings, HTTP routes, migrations or grants. Only owners manage administrator roles/current administrator targets, explicitly superseding earlier broad non-owner wording. All humans require explicit workspace grants; ownership/lifecycle writers remain deferred.
+
+Earlier preparation and authorization checkpoints below are historical where superseded by this entry.
+
+**2026-12-28 assisted design request:** the owner explicitly requested repository
+review and a complete matrix proposal. See [03.04.1 authorization matrix and approval
+packet](phase03-04-authorization-matrix.md). Its business rules and assessment-only
+execution boundary were owner approved before implementation, which is now scoped owner accepted. The earlier
+owner-led exercise below remains learning context, not an additional approval loop.
+
 **CODEX ASSISTED — LEARN FIRST, 2026-12-27. Proposal for immediate owner review;
-implementation not authorized.** Prerequisite evidence: [03.03 verification](phase03-03-acceptance-review.md)
-has passed; owner acceptance and explicit 03.04 slice authorization are still needed.
+implementation not authorized.** Prerequisite evidence: [accepted 03.03 verification](phase03-03-acceptance-review.md)
+has passed and is formally owner accepted within scope. The owner now requests the matrix-design exercise; its approval is required before implementation, and practical work remains owner-led.
 No implementation, grant, migration, infrastructure action or new API is included here.
 
 ## Concepts and accepted boundaries
@@ -56,7 +66,7 @@ explicit action design; creating a workspace must not silently satisfy them.
 
 ### A. Policy design and independent explanation
 
-Deliver a complete action/role/target/state matrix and at least two adversarial
+Use the [exercise deliverable below](#matrix-exercise-deliverable-before-code). Deliver a complete action/role/target/state matrix and at least two adversarial
 examples per management category. Cover active/suspended/archived user/organization,
 active/suspended/revoked membership, missing membership, unknown role/action, another
 organization's target, self-action and admin targeting an owner. Explain which rules
@@ -65,6 +75,48 @@ are already accepted and which need a new owner decision. Submit before code.
 Acceptance: no blank/default-allow matrix cells, no owner/admin workspace bypass,
 no caller-derived authority, and all deferred commands explicitly unavailable. Explain
 role versus permission and an alternative design in your own words. Stop for review.
+
+### Matrix exercise deliverable before code
+
+**LEARN FIRST:** an action is the exact operation; the actor is the verified caller;
+a role describes that caller's organization membership; the target is the object or
+membership being affected. Permission depends on their combination and current
+server-observed state. Role eligibility alone is insufficient. For example, an admin
+may be eligible to manage non-owners but cannot use that path against an owner.
+A workspace grant is a separate resource permission; creating a workspace does not
+implicitly grant its creator access to pipeline/incident data.
+
+**DO IT YOURSELF:** prepare a Markdown matrix for review; no Python, SQL, grants,
+routes, environments or infrastructure changes yet. Use one row per precise
+actor/action/target/state scenario, with these columns:
+
+| Action | Actor kind and org role | Actor/org/membership state | Target type, org, current role/state | Workspace grant if relevant | Self-action? | Allow / deny / deferred | Reason and failure behavior | Required server evidence / concurrency rule | Positive or negative test |
+|---|---|---|---|---|---|---|---|---|---|
+| Fill independently | Fill | Fill | Fill | Fill or not applicable | Fill | Fill explicitly | Fill | Fill | Fill |
+
+Cover organization metadata operations; non-owner membership admission/change/
+revocation; owner promotion/demotion/removal; workspace creation; workspace data
+access; credential management versus observation submission; and unknown actions.
+Treat future commands as deferred rather than implemented. Include actor/target in
+different organizations, absent/revoked memberships, inactive actor/organization,
+admin targeting an owner, self-promotion, the last active owner, concurrent owner
+changes, and owners/admins without workspace grants. Do not trust client-supplied
+roles, statuses, tenant headers, owner counts or UUID possession as evidence.
+
+Expected deliverable: complete matrix, a short explanation of the trust boundary and
+an alternative policy design, a list of genuinely undecided actions (including
+workspace self-grants), and at least two adversarial cases per management category.
+Acceptance: no empty/default-allow cells; every deny/deferred row explains why; every
+allow row names server-side evidence; target-sensitive actions cannot bypass owner
+protections; proposed tests cover both roles and states. Separate accepted rules from
+new proposals and future invariants. A simple row CHECK or pure-policy unit test does
+not establish last-owner continuity under concurrent writes.
+
+**REVIEW AND VERIFY:** submit your matrix first. Codex reviews decisions, ambiguities
+and test coverage; implementation waits for your explicit matrix approval. This task
+is authorized design/learning work, not permission to implement Phase 03.04. When
+implementation is later authorized, make your independent attempt before requesting
+progressively stronger hints or a complete solution.
 
 ### B. Pure typed action policy and unit tests
 

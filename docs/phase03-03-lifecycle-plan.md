@@ -1,6 +1,6 @@
 # Phase 03.03 identity, account and organization lifecycle plan
 
-**Owner-approved scope clarification, 2026-12-27:** the original broad design below
+**Owner-approved scope clarification, 2026-12-27:** internal 03.03 provisioning/local verification is now formally owner accepted; the original broad design below
 is retained as history. HTTP adapters are deferred to 03.08; successful identity
 linking and global status-management workflows to separately authorized v0.7 lifecycle
 work. Fresh proof/one-use intent/operator authority/audit/owner-continuity requirements

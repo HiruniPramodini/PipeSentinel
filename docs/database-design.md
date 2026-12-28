@@ -1,10 +1,16 @@
 PipeSentinel Database Design
 
-**2026-12-27 current verification:** [Phase 03.03 evidence](phase03-03-acceptance-review.md) records preserved-volume recovery on 15432, the test-only receipt/function migration and exact grants, 78 PostgreSQL passes and 353 full-suite passes. Historical smaller-suite/55432 and pending-execution descriptions below remain chronology. General authorization/RLS/shared-deployment gates remain open; the [03.04 plan](phase03-04-organization-action-policy-plan.md) is for owner review only.
+**Formal Phase 03.04 scoped acceptance, 2026-12-28:** the owner accepted 03.04.1–03.04.7 within the approved assessment-only scope after review of the complete implementation record and checklist. Verification evidence: 530 tests passed, zero failures/skips; 106 PostgreSQL integration cases, including 28 new cases; 149 new unit tests. Ruff, formatting, mypy, dependency compatibility, lockfile and documentation checks passed. Isolated database preflight/post-test verification passed; approved migration hashes and exact runtime privileges were unchanged. One existing Starlette/HTTPX deprecation warning remains. See [implementation evidence](phase03-04-implementation-review.md). No new writers, directory listings, HTTP routes, migrations or grants. Only owners manage administrator roles/current administrator targets, explicitly superseding earlier broad non-owner wording. All humans require explicit workspace grants; ownership/lifecycle writers remain deferred.
 
-**2026-12-27 review gate:** [Activation preparation review](phase03-03-activation-preparation-review.md) records the current preparation authorization, the historical workspace-policy conflict and lifecycle scope. The owner has since confirmed explicit workspace grants for every human and deferred lifecycle adapters/linking/status work; see the [port-migration checkpoint](postgres-host-port-migration.md#accepted-owner-decisions). Live execution and later phases remain gated.
+Earlier preparation and authorization checkpoints below are historical where superseded by this entry.
+
+**Owner-approved 03.04 design, 2026-12-28:** [P1–P8](phase03-04-authorization-matrix.md) are accepted. Earlier owner/admin “manage non-owner members” wording is superseded: only owners may assign/remove administrator roles or mutate an existing administrator membership; admins manage current ordinary members only. Implementation is authorized for assessment and trusted resolution only, without new writers, directory output, routes, migrations or grants. Phase 03.04.1–03.04.7 are formally owner accepted within the assessment-only scope on 2026-12-28; Phase 03.05 implementation remains gated.
+
+**Formal scoped acceptance, 2026-12-27:** the owner accepted [Phase 03.03](phase03-03-acceptance-review.md) based on preserved-cluster/volume recovery from 55432 to 15432, the reviewed test-only receipt/function migration and grants, 78 PostgreSQL passes and 353 full-suite passes with zero skips and passing static checks. This does not accept all Phase 03, production authentication/authorization or tenant isolation. Residual security and lifecycle gates remain; the [03.04 owner-led matrix exercise](phase03-04-organization-action-policy-plan.md) must be approved before implementation. Historical evidence below retains its original scope/counts.
+
+**2026-12-27 review gate:** [Activation preparation review](phase03-03-activation-preparation-review.md) records historical preparation authorization, the resolved workspace-policy conflict and deferred lifecycle scope. The owner has since confirmed explicit workspace grants for every human and deferred lifecycle adapters/linking/status work; see the [port-migration checkpoint](postgres-host-port-migration.md#accepted-owner-decisions). That preparation history does not authorize additional execution or later phases.
 Phase: 02.10 — Tenant ownership and authorization design
-Status: Phase 02 nine-table foundation implemented and verified in development and isolated PostgreSQL at 0001_foundation. Authorization/RLS and the action matrix remain Phase 03 proposals, not enforced behavior. See [Phase 02 review](phase02-review.md).
+Status: historical Phase 02 nine-table foundation verified at 0001_foundation; the owner-accepted 03.03 isolated test schema is now at 0002_org_provisioning with ten domain tables and the constrained actor-lock function. No development upgrade was included. Authorization/RLS and the action matrix remain Phase 03 proposals, not enforced behavior. See [Phase 02 review](phase02-review.md).
 1. Architecture and conventions
 PipeSentinel is a batch-first, modular-monolith B2B platform for data and ML pipeline reliability, with a future hosted SaaS deployment. The initial database uses PostgreSQL, a shared database and shared app schema, organization-based ownership, synchronous SQLAlchemy/Psycopg access, and Alembic migrations.
 - organization_id is the canonical tenant identifier. A workspace belongs to exactly one organization.
@@ -170,7 +176,8 @@ erDiagram
 12. Authorization and isolation
 Action	Owner	Admin	Operator	Viewer	Producer
 Transfer ownership / manage owners	Yes	No	No	No	No
-Manage non-owner members	Yes	Yes	No	No	No
+Manage ordinary member targets	Yes	Yes	No	No	No
+Manage administrator roles/targets	Yes	No	No	No	No
 Create workspaces	Yes	Yes	No	No	No
 Manage pipelines	Workspace operator grant	Workspace operator grant	Scoped	No	No
 View monitoring results	Workspace grant	Workspace grant	Scoped	Scoped	No

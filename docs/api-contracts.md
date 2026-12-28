@@ -1,5 +1,13 @@
 # REST API and telemetry contracts
 
+**Formal Phase 03.04 scoped acceptance, 2026-12-28:** the owner accepted 03.04.1–03.04.7 within the approved assessment-only scope after review of the complete implementation record and checklist. Verification evidence: 530 tests passed, zero failures/skips; 106 PostgreSQL integration cases, including 28 new cases; 149 new unit tests. Ruff, formatting, mypy, dependency compatibility, lockfile and documentation checks passed. Isolated database preflight/post-test verification passed; approved migration hashes and exact runtime privileges were unchanged. One existing Starlette/HTTPX deprecation warning remains. See [implementation evidence](phase03-04-implementation-review.md). No new writers, directory listings, HTTP routes, migrations or grants. Only owners manage administrator roles/current administrator targets, explicitly superseding earlier broad non-owner wording. All humans require explicit workspace grants; ownership/lifecycle writers remain deferred.
+
+Earlier preparation and authorization checkpoints below are historical where superseded by this entry.
+
+**Owner-approved 03.04 design, 2026-12-28:** [P1–P8](phase03-04-authorization-matrix.md) are accepted. Earlier owner/admin “manage non-owner members” wording is superseded: only owners may assign/remove administrator roles or mutate an existing administrator membership; admins manage current ordinary members only. Implementation is authorized for assessment and trusted resolution only, without new writers, directory output, routes, migrations or grants. Phase 03.04.1–03.04.7 are formally owner accepted within the assessment-only scope on 2026-12-28; Phase 03.05 implementation remains gated.
+
+**Scoped owner acceptance, 2026-12-27:** [03.03 internal services and local database verification](phase03-03-acceptance-review.md) are accepted; no new account/organization HTTP route is mounted. Lifecycle HTTP adapters remain future 03.08 work. Successful linking/global status management remain separately authorized v0.7 work with all security requirements preserved. This is not production API or complete authentication/authorization acceptance.
+
 Status: versioned REST and telemetry contracts are Accepted architectural direction. Domain paths/fields/transitions remain proposed; `/health` and `/ready` are implemented as specified in the Phase 02 section below. Reviewed 2026-12-21.
 
 ## Why contracts matter

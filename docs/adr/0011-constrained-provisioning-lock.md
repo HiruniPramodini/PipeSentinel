@@ -1,7 +1,6 @@
 # ADR 0011: Constrain organization provisioning to an actor-row lock capability
 
-Status: **Owner-preferred architectural direction, conditions locally verified
-2026-12-27; final scoped owner acceptance pending.** Exact reviewed migration/grants
+Status: **Owner accepted within the reviewed Phase 03.03 implementation/local-verification scope, 2026-12-27.** Exact reviewed migration/grants
 were applied only to pipesentinel_test after approved 15432 recovery and full preflight.
 All 78 PostgreSQL cases and the 353-test full suite pass, including runtime denial,
 status recheck and transaction/pool lock-release tests. See the
@@ -68,9 +67,9 @@ Do not authorize this function today by assuming future RLS makes it safe.
 
 ## REVIEW AND VERIFY / DO IT YOURSELF
 
-Before acceptance, explain why advisory locking alone does not block ordinary status
+For continuing developer ownership, explain why advisory locking alone does not block ordinary status
 UPDATE, and why the old column grant allowed changing other people's names. Review
-the exact function body, owner, path and ACLs. Require actual runtime mutation denials,
+the exact function body, owner, path and ACLs. The accepted evidence includes actual runtime mutation denials,
 row-lock contention, suspension recheck, commit/rollback/pool-release tests and full
 isolated regressions. See the [preparation review](../phase03-03-activation-preparation-review.md)
 for exact artifacts and execution approval checklist. No live execution is implied.

@@ -1,6 +1,6 @@
 # Phase 03 baseline audit and organization verification approval plan
 
-**Completed verification supersedes historical gates below, 2026-12-27:** owner-approved 15432 recovery and isolated migration/grants succeeded. All 78 PostgreSQL cases and 353 full-suite tests pass. See [final evidence and owner acceptance checklist](phase03-03-acceptance-review.md). The earlier preparation/failure narrative is preserved; 03.04 implementation remains unauthorized.
+**Completed verification supersedes historical gates below, 2026-12-27:** owner-approved 15432 recovery and isolated migration/grants succeeded. All 78 PostgreSQL cases and 353 full-suite tests pass; the owner formally accepted the reviewed scope on 2026-12-27. See [final evidence and recorded scoped acceptance](phase03-03-acceptance-review.md). The earlier preparation/failure narrative is preserved; 03.04 implementation remains unauthorized.
 
 **Current supersession notice, 2026-12-27:** the owner has resolved the workspace-grant and lifecycle-deferral decisions. Windows excludes 55432; a reviewed [host-port migration procedure](postgres-host-port-migration.md) prepares 15432 on the exact existing volume. Old target/decision statements below are historical. Recreation and the revised exact endpoint still await approval; prior artifact hashes remain unchanged.
 

@@ -1,11 +1,10 @@
 # ADR 0009: Explicit admission before internal account provisioning
 
-Status: **Proposed security decision, implemented and locally verified behind default
-denial for owner review, 2026-12-25.** The owner separately approved exact test-only
-INSERT grants and synthetic database verification; all 11 provisioning cases and
-the 241-test suite passed. No production admissions or public route are enabled.
-The owner accepted Phase 03.03.1's 187-test local baseline. See the
-[implementation report](../phase03-03-account-provisioning-review.md).
+Status: **Owner accepted within the reviewed Phase 03.03 internal implementation/local-verification scope, 2026-12-27.** Default-deny admission is retained; no
+production admissions or public route are enabled. The owner accepted the cumulative
+78 PostgreSQL cases and 353-case suite, zero skips, following earlier resolver/account
+slice acceptance. See [final scoped acceptance](../phase03-03-acceptance-review.md)
+and the historical [account review](../phase03-03-account-provisioning-review.md).
 
 ## Concept and need
 

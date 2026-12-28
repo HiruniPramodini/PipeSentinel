@@ -1,10 +1,25 @@
 # Phase 03.03 final verification and owner acceptance review
 
-**CODEX ASSISTED — REVIEW AND VERIFY, 2026-12-27. Technical verification passed;
-final owner acceptance pending.** Scope is the owner-approved internal identity,
+**CODEX ASSISTED — REVIEW AND VERIFY, 2026-12-27. Formally owner accepted within
+the reviewed implementation scope.** Scope is the owner-approved internal identity,
 account and organization provisioning slice, including its isolated database proof.
 No Phase 03.04 implementation, commit or push occurred. The [03.04 plan](phase03-04-organization-action-policy-plan.md)
 is ready for owner review; it does not authorize implementation.
+
+## Formal scoped owner acceptance
+
+**Accepted decision — project owner, 2026-12-27:** “I accept Phase 03.03 within its
+reviewed implementation scope.” Basis: preserved-cluster PostgreSQL endpoint recovery,
+78 passing PostgreSQL tests, 353 passing full-suite tests, zero skips and successful
+static/dependency verification. This acceptance covers exact identity resolution,
+default-deny internal account/organization provisioning, atomic initial ownership,
+durable receipts, constrained actor locking and their reviewed isolated verification.
+
+It does not accept the whole Phase 03, production authentication/authorization,
+tenant isolation, public/shared deployment or unimplemented workflows. All residual
+security gates and lifecycle deferrals below remain. The owner-led 03.04 matrix is
+next; no implementation before owner matrix approval and authorized practical work.
+Historical failures and the test-only correction remain part of the evidence.
 
 ## Recovery and preservation evidence
 
@@ -217,44 +232,45 @@ Residual gates remain visible:
 - [x] Guarded empty-only migration roundtrip/restoration and fresh metadata checks pass.
 - [x] Quality/dependency checks pass; failure history and warning retained.
 - [x] Owner workspace and lifecycle decisions recorded without weakening later gates.
-- [ ] Owner reviews residual limits and accepts this scoped Phase 03.03 evidence.
-- [ ] Owner separately authorizes the first independent 03.04 implementation task.
+- [x] Owner reviewed and formally accepted this scoped Phase 03.03 evidence on 2026-12-27, preserving residual gates.
+- [ ] Owner approves the 03.04 authorization matrix before any independent implementation task begins.
 
 **DO IT YOURSELF / INTERVIEW READY:** explain why a valid UUID or EXECUTE privilege
 is not row authorization; why 23001 proves a restriction rather than a missing parent;
 why seven catalog NOT NULL entries were expected; what remains after each write fault;
-and why 353 passes do not establish tenant isolation. The implementation is ready
-for scoped owner acceptance, not Phase 03 completion or shared/public deployment.
+and why 353 passes do not establish tenant isolation. The implementation is owner accepted
+within this scope; Phase 03 completion and shared/public deployment remain unaccepted.
 
 ## Changed files and conventional commit commands
 
 Execution required only a test assertion correction in
 test_postgres_organization_provisioning.py, plus evidence/status/ADR updates and the
-new 03.04 plan. Earlier prepared endpoint, migration, function, fixture and accepted
-policy-document changes remain in the working tree. Unrelated files were preserved.
+new 03.04 plan. The earlier endpoint, migration, function, fixture and verification changes have since been recorded in Git history. The latest remaining changes are the formal acceptance/scope documents and matrix exercise; see the current commit plan. Unrelated files were preserved.
 
-No staging/commit/push ran. The overlapping test files require deliberate staging;
-commands below are suggestions only after explicit commit authorization.
+No staging/commit/push ran. Use the [current responsibility-based commit plan](phase03-03-commit-plan.md),
+which accounts for the latest history, all remaining documentation changes, explicit file lists and private-file exclusions. It supersedes
+earlier historical staging recipes. Do not stage `.env`, generated data, `tatus`,
+or the unrelated README-named file.
 
-```text
-git add .env.example infra/docker/compose.yaml infra/docker/compose.port-migration.yaml backend/scripts/check_db_connection.py backend/tests/test_config.py backend/tests/test_database_aliases.py backend/tests/test_database_safety.py docs/postgres-host-port-migration.md docs/operations.md docs/development-environment.md
-git add -p backend/tests/test_migrations.py backend/tests/integration/test_postgres_account_provisioning.py backend/tests/integration/test_postgres_organization_provisioning.py
-git diff --cached --check
-git diff --cached
-git commit -m "chore(dev): move PostgreSQL host endpoint to verified port 15432"
+## Git privacy verification for formal acceptance
 
-git add backend/migrations/proposals/0002_org_provisioning.py backend/migrations/versions/0002_org_provisioning.py backend/migrations/proposals/0002_org_provisioning.sql backend/migrations/proposals/0002_org_provisioning_grants.sql backend/src/pipesentinel/identity/organization_repository.py backend/tests/test_migrations.py backend/tests/test_organization_migration_proposal.py backend/tests/test_organization_provisioning.py backend/tests/test_organization_activation_safety.py backend/tests/integration/_organization_contract.py backend/tests/integration/test_postgres.py backend/tests/integration/test_postgres_identity_resolution.py backend/tests/integration/test_postgres_account_provisioning.py backend/tests/integration/test_postgres_organization_provisioning.py docs/adr/0010-organization-provisioning-receipts.md docs/adr/0011-constrained-provisioning-lock.md
-git diff --cached --check
-git diff --cached
-git commit -m "feat(identity): verify constrained atomic organization provisioning"
+Read-only checks in the acceptance-recording session confirmed root `.gitignore`
+patterns ignore `.env` and `.env.*` (with `.env.example` explicitly allowed), and
+`git ls-files` contains no private `.env`. `git check-ignore -v` also confirms
+backend/.env and .env.local are ignored. The Git index was empty of staged changes.
+A private exact-value check found none of the current saved database credential
+values in the current index or relevant versionable working files; only a PASS/FAIL
+result was printed. No credentials were copied into this document or tool arguments.
+This verifies the current reviewed tree/index, not every historical credential or
+an exhaustive secret scan of all Git history. Preserve the ignore rules and explicit
+staging lists; ignored files can still be force-added, which is not authorized.
 
-git add AGENTS.md docs/development-status.md docs/roadmap.md docs/database-design.md docs/system-architecture.md docs/security-model.md docs/testing-strategy.md docs/phase03-03-lifecycle-plan.md docs/phase03-03-organization-provisioning-review.md docs/phase03-baseline-audit-2026-12-27.md docs/phase03-03-activation-preparation-review.md docs/phase03-03-final-verification-attempt.md docs/phase03-03-acceptance-review.md docs/phase03-04-organization-action-policy-plan.md
-git diff --cached --check
-git diff --cached
-git commit -m "docs: record phase 03.03 verification and owner-led action policy plan"
-```
+No database operation or test rerun was needed to record owner acceptance. Earlier
+executed commands/results above remain the actual evidence; documentation file-target,
+status-label, commit-coverage and whitespace checks are recorded for this update.
 
-For the first interactive add, select **only port substitution hunks**, leaving
-activation/security/test changes for the second group. Do not stage `.env`, generated
-test data, `tatus`, or the unrelated README-named file. Inspect any existing index
-before using these commands; avoid blanket staging or discarding user changes.
+**Formal-record validation:** documentation file targets, the matrix-exercise anchor,
+acceptance status/date and whitespace checks pass. The four explicit staging groups
+cover exactly all **23 remaining documentation files** against reviewed HEAD ff442d3;
+the index remains unstaged. Current private credential/index checks pass. These are
+documentation/Git checks, not new test or database results. Codex made no commit or push.

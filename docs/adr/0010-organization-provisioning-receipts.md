@@ -1,7 +1,6 @@
 # ADR 0010: Atomic initial ownership with actor-scoped provisioning receipts
 
-Status: **Implemented and locally verified in pipesentinel_test, 2026-12-27;
-final scoped owner acceptance pending.** The owner approved exact isolated migration,
+Status: **Owner accepted within the reviewed Phase 03.03 implementation/local-verification scope, 2026-12-27.** The owner approved exact isolated migration,
 grants and synthetic verification after preserved-volume endpoint recovery. The
 receipt revision is applied only in that test database. [ADR 0011](0011-constrained-provisioning-lock.md)
 replaces the historical display-name UPDATE proposal with the tested constrained

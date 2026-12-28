@@ -1,6 +1,6 @@
 # Controlled PostgreSQL host-port migration
 
-**Completed verification supersedes historical gates below, 2026-12-27:** owner-approved 15432 recovery and isolated migration/grants succeeded. All 78 PostgreSQL cases and 353 full-suite tests pass. See [final evidence and owner acceptance checklist](phase03-03-acceptance-review.md). The earlier preparation/failure narrative is preserved; 03.04 implementation remains unauthorized.
+**Completed verification supersedes historical gates below, 2026-12-27:** owner-approved 15432 recovery and isolated migration/grants succeeded. All 78 PostgreSQL cases and 353 full-suite tests pass; the owner formally accepted the reviewed scope on 2026-12-27. See [final evidence and recorded scoped acceptance](phase03-03-acceptance-review.md). The earlier preparation/failure narrative is preserved; 03.04 implementation remains unauthorized.
 
 **CODEX ASSISTED — prepared for owner review, 2026-12-27.** Proposed endpoint:
 `127.0.0.1:15432 -> container 5432`, on the existing PostgreSQL cluster and volume.

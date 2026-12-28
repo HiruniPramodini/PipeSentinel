@@ -1,6 +1,10 @@
 # Development status
 
-## Current checkpoint — Phase 03.03 technical verification passed, 2026-12-27
+**Formal Phase 03.04 scoped acceptance, 2026-12-28:** the owner accepted 03.04.1–03.04.7 within the approved assessment-only scope after review of the complete implementation record and checklist. Verification evidence: 530 tests passed, zero failures/skips; 106 PostgreSQL integration cases, including 28 new cases; 149 new unit tests. Ruff, formatting, mypy, dependency compatibility, lockfile and documentation checks passed. Isolated database preflight/post-test verification passed; approved migration hashes and exact runtime privileges were unchanged. One existing Starlette/HTTPX deprecation warning remains. See [implementation evidence](phase03-04-implementation-review.md). No new writers, directory listings, HTTP routes, migrations or grants. Only owners manage administrator roles/current administrator targets, explicitly superseding earlier broad non-owner wording. All humans require explicit workspace grants; ownership/lifecycle writers remain deferred.
+
+Earlier preparation and authorization checkpoints below are historical where superseded by this entry.
+
+## Historical checkpoint — Phase 03.03 scoped owner acceptance, 2026-12-27
 
 **CODEX ASSISTED — REVIEW AND VERIFY.** Owner-approved recreation recovered
 `127.0.0.1:15432 -> 5432` while preserving image, exact existing volume, network,
@@ -20,10 +24,10 @@ metadata/head/owners/function/ACL checks pass; ten domain tables are empty at
 EXECUTE. Reviewed migration/grant hashes are unchanged.
 
 Explicit workspace grants for every human and lifecycle deferrals are owner accepted.
-Final scoped 03.03 owner acceptance is pending; no production/tenant-isolation claim.
+The owner formally accepted 03.03 within this reviewed implementation scope on 2026-12-27; entire Phase 03 and production authentication/authorization readiness remain unaccepted. No tenant-isolation claim.
 The [acceptance evidence and commit commands](phase03-03-acceptance-review.md) and
-[owner-led 03.04 plan](phase03-04-organization-action-policy-plan.md) are ready for review.
-No 03.04 implementation, commit or push occurred. Earlier preparation/blockage
+[owner-led 03.04 plan](phase03-04-organization-action-policy-plan.md) record the accepted scope and the next matrix-design exercise. The matrix must be owner approved before implementation.
+At that checkpoint, no 03.04 implementation, commit or push had occurred. Private `.env` is ignored and untracked; current database credential values were absent from the Git index and relevant versionable working files in the acceptance-recording review. See [responsibility-based commit commands](phase03-03-commit-plan.md). Earlier preparation/blockage
 checkpoints below are historical where superseded by this entry.
 
 ## Current endpoint migration preparation — 2026-12-27
@@ -69,7 +73,7 @@ See the [evidence, acceptance checklist and resume plan](phase03-03-final-verifi
 
 **CODEX ASSISTED — prepared for owner review, not live verified.** The receipt revision is now on the executable Alembic path under explicit preparation authorization. The proposed runtime user UPDATE grant is replaced by execution of a fixed actor-lock function; see [proposed ADR 0011](adr/0011-constrained-provisioning-lock.md) and the [activation review](phase03-03-activation-preparation-review.md). Database fixtures are aligned with the prepared head and require separate exact-target approvals. No live migration, grant, database test or development connection ran. Linking/status/API scope and workspace-policy conflicts still require owner decisions. The older boundary/evidence below is historical where superseded by this checkpoint.
 
-Current boundary: **Phase 02 — owner accepted and locally verified. Phase 03.01 architecture accepted. Phase 03.02 bearer-token authentication owner accepted with explicit residual gates for token-type validation, JWKS response-size/global refresh bounds, and deployment/proxy log-redaction verification. Phase 03.03.1 and 03.03.2 local verification owner accepted. Phase 03.03.3 organization provisioning implemented/offline verified for review; migration/grants/live execution unapproved.** Only the earlier five SELECT/four INSERT account-column privileges were approved in `pipesentinel_test`; organization grants were not applied. Linking, status mutation, general RBAC/RLS, public/API integration and later stages remain unauthorized. No production-readiness or tenant-isolation claim. See [organization review](phase03-03-organization-provisioning-review.md).
+Historical boundary at that checkpoint: **Phase 02 — owner accepted and locally verified. Phase 03.01 architecture accepted. Phase 03.02 bearer-token authentication owner accepted with explicit residual gates for token-type validation, JWKS response-size/global refresh bounds, and deployment/proxy log-redaction verification. Phase 03.03.1 and 03.03.2 local verification owner accepted. Phase 03.03.3 organization provisioning implemented/offline verified for review; migration/grants/live execution unapproved.** Only the earlier five SELECT/four INSERT account-column privileges were approved in `pipesentinel_test`; organization grants were not applied. Linking, status mutation, general RBAC/RLS, public/API integration and later stages remain unauthorized. No production-readiness or tenant-isolation claim. See [organization review](phase03-03-organization-provisioning-review.md). This historical checkpoint is superseded by the current Phase 03.04 acceptance recorded at the top of this file.
 
 ## Phase 03.03.3 organization implementation — 2026-12-25
 
