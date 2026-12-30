@@ -4,11 +4,31 @@
 
 Earlier preparation and authorization checkpoints below are historical where superseded by this entry.
 
-**Owner-approved 03.04 design, 2026-12-28:** [P1–P8](phase03-04-authorization-matrix.md) are accepted. Earlier owner/admin “manage non-owner members” wording is superseded: only owners may assign/remove administrator roles or mutate an existing administrator membership; admins manage current ordinary members only. Implementation is authorized for assessment and trusted resolution only, without new writers, directory output, routes, migrations or grants. Phase 03.04.1–03.04.7 are formally owner accepted within the assessment-only scope on 2026-12-28; Phase 03.05 implementation remains gated.
+**Owner-approved 03.04 design, 2026-12-28:** [P1–P8](phase03-04-authorization-matrix.md) are accepted. Earlier owner/admin “manage non-owner members” wording is superseded: only owners may assign/remove administrator roles or mutate an existing administrator membership; admins manage current ordinary members only. Implementation is authorized for assessment and trusted resolution only, without new writers, directory output, routes, migrations or grants. Phase 03.04.1–03.04.7 are formally owner accepted within the assessment-only scope on 2026-12-28.
 
 **Scoped owner acceptance, 2026-12-27:** [03.03 internal services and local database verification](phase03-03-acceptance-review.md) are accepted; no new account/organization HTTP route is mounted. Lifecycle HTTP adapters remain future 03.08 work. Successful linking/global status management remain separately authorized v0.7 work with all security requirements preserved. This is not production API or complete authentication/authorization acceptance.
 
 Status: versioned REST and telemetry contracts are Accepted architectural direction. Domain paths/fields/transitions remain proposed; `/health` and `/ready` are implemented as specified in the Phase 02 section below. Reviewed 2026-12-21.
+
+## Owner-approved workspace read projections
+
+The owner approved these response projections on 2026-12-30. Assessment services
+return these fields when the supported read action is eligible. No workspace or
+pipeline HTTP routes are implemented or authorized by this approval.
+
+| Action | Projection and bounds |
+|---|---|
+| `workspace.view_details` | `id`, `name`, `slug`, `description` |
+| `pipeline.view_details` | `id`, `external_id`, `name`, `slug`, `pipeline_type`, `description` |
+| `pipeline.list` | `id`, `external_id`, `name`, `slug`, `pipeline_type`; default page size 50, maximum 100; omit `description` |
+
+Pipeline list queries must be scoped to one trusted active workspace and return
+only active pipelines. Caller-provided IDs select a resource but do not establish
+authorization. See the [workspace authorization policy](security-model.md#owner-approved-workspace-action-policy--2026-12-30).
+There is no owner-approved workspace-route denial/status contract yet. Future
+routes must not disclose whether a foreign or inaccessible resource exists;
+mapping DENY and DEFERRED to an external denial response remains a separate API
+review. No such routes are currently implemented.
 
 ## Why contracts matter
 
@@ -65,7 +85,7 @@ Contract tests cover schemas/OpenAPI, credential scope, all failure responses, i
 
 **Accepted Phase 03.01 direction:** human authentication uses provider-independent OIDC. A verified principal represents the configured issuer and subject; email is not an identity-linking key. Authentication does not itself grant organization or workspace access.
 
-**Implemented Phase 03.02 contract:** `GET /api/v1/auth/me` requires `Authorization: Bearer <token>` and returns `{"issuer":"...","subject":"..."}` after RS256, issuer, audience and time-claim verification. Missing/malformed/invalid credentials return a generic 401 with `WWW-Authenticate: Bearer`; provider discovery/key unavailability returns a generic 503. Responses do not include token values or provider error details. The verifier does not yet validate a distinct access-token type; that is a security follow-up before shared exposure. No cookie/session or authorization-code callback is implemented. Future protected resource contracts retain 403 for an authenticated but unauthorized action and 404 for inaccessible cross-tenant resources where needed to limit enumeration.
+**Implemented Phase 03.02 contract:** `GET /api/v1/auth/me` requires `Authorization: Bearer <token>` and returns `{"issuer":"...","subject":"..."}` after RS256, issuer/audience and RFC 9068 JWT access-token profile verification. The verifier requires `typ=at+jwt` or `application/at+jwt`, plus `exp`, `iss`, `aud`, `sub`, `iat`, `jti`, and `client_id`. Missing/malformed/invalid credentials return a generic 401 with `WWW-Authenticate: Bearer`; provider discovery/key unavailability returns a generic 503. Responses do not include token values or provider error details. The access-token profile and subject shape do not establish that `sub` is a human; a provider-specific human-grant claim is required before human API use. Reverse-proxy, server access and tracing redaction are not verified. No cookie/session or authorization-code callback is implemented. Future protected resource contracts retain 403 for an authenticated but unauthorized action and 404 for inaccessible cross-tenant resources where needed to limit enumeration.
 
 ## Implemented Phase 02 process health contracts
 

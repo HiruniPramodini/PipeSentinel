@@ -4,11 +4,11 @@
 
 Earlier preparation and authorization checkpoints below are historical where superseded by this entry.
 
-**Owner-approved 03.04 design, 2026-12-28:** [P1–P8](phase03-04-authorization-matrix.md) are accepted. Earlier owner/admin “manage non-owner members” wording is superseded: only owners may assign/remove administrator roles or mutate an existing administrator membership; admins manage current ordinary members only. Implementation is authorized for assessment and trusted resolution only, without new writers, directory output, routes, migrations or grants. Phase 03.04.1–03.04.7 are formally owner accepted within the assessment-only scope on 2026-12-28; Phase 03.05 implementation remains gated.
+**Owner-approved 03.04 design, 2026-12-28:** [P1–P8](phase03-04-authorization-matrix.md) are accepted. Earlier owner/admin “manage non-owner members” wording is superseded: only owners may assign/remove administrator roles or mutate an existing administrator membership; admins manage current ordinary members only. Implementation is authorized for assessment and trusted resolution only, without new writers, directory output, routes, migrations or grants. Phase 03.04.1–03.04.7 are formally owner accepted within the assessment-only scope on 2026-12-28.
 
-**Formal scoped acceptance, 2026-12-27:** the owner accepted [Phase 03.03](phase03-03-acceptance-review.md) based on preserved-cluster/volume recovery from 55432 to 15432, the reviewed test-only receipt/function migration and grants, 78 PostgreSQL passes and 353 full-suite passes with zero skips and passing static checks. This does not accept all Phase 03, production authentication/authorization or tenant isolation. Residual security and lifecycle gates remain; the [03.04 owner-led matrix exercise](phase03-04-organization-action-policy-plan.md) must be approved before implementation. Historical evidence below retains its original scope/counts.
+**Formal scoped acceptance, 2026-12-27:** the owner accepted [Phase 03.03](phase03-03-acceptance-review.md) based on preserved-cluster/volume recovery from 55432 to 15432, the reviewed test-only receipt/function migration and grants, 78 PostgreSQL passes and 353 full-suite passes with zero skips and passing static checks. This did not accept all Phase 03, production authentication/authorization or tenant isolation. At that checkpoint, the 03.04 matrix was still pending; it was later approved and scoped accepted on 2026-12-28 as recorded above. Historical evidence below retains its original scope/counts.
 
-Status: broader strategy with owner-accepted Phase 02, Phase 03.02 authentication and scoped Phase 03.03 local verification evidence (78 PostgreSQL / 353 full-suite passes, zero skips). Phase 03 authorization/RLS and load/recovery targets remain unverified. See [review](phase02-review.md).
+Status: Phase 03.02, 03.03, 03.04 and 03.05 have focused local tests within their implemented scopes. Current access-token tests use RFC 9068-shaped deterministic tokens and a loopback fake issuer; they do not verify a live provider, multi-process JWKS coordination, or deployment/proxy logs. Workspace PostgreSQL tests remain behind their exact-target and privilege gates. RLS, tenant isolation, load and recovery targets remain unverified. See [development status](development-status.md).
 
 ## Layers and responsibilities
 
@@ -71,6 +71,35 @@ AI evaluation covers root-cause ranking, evidence grounding, unsupported claims,
 
 SaaS acceptance must also cover ordinary members without workspace grants, viewer mutation denial, admin owner-management denial, concurrent last-owner changes, scoped producer grants/expiry/revocation, mismatched composite ownership, sensitive-table grants, narrow lookup/worker discovery and RLS context leakage across commit/rollback/errors/reused connections. See [database verification gates](database-design.md). These tests are missing, not passed.
 
+## Workspace authorization verification gates
+
+Before accepting an assessment-only workspace authorization implementation,
+verify the owner-approved 16-action/144-combination policy in the
+[security model](security-model.md#owner-approved-workspace-action-policy--2026-12-30).
+For each action, test Owner/Admin/Member with no grant, Viewer, and Operator;
+organization role must not change outcomes for an identical grant.
+
+Positive and negative cases must include: each supported read with exact active
+evidence; owner/admin/member without a grant; Viewer on `pipeline.create`;
+Operator on deferred actions; self-grant; access through another user's grant;
+cross-organization and sibling-workspace selectors; inactive account,
+organization, membership, workspace, pipeline; revoked grant; unknown/ambiguous
+evidence; and unknown/future action names. Assert that list results are filtered
+by exact trusted organization/workspace and active state before returning data.
+Assert that only the approved workspace/pipeline projections and list limits are
+returned.
+
+Every ALLOW is assessment-only. Verify no assessment writes and no reusable
+authorization token is produced. Any future mutation requires fresh in-transaction
+evidence evaluation and is outside this implementation gate.
+
+The approved runtime column scope is in the
+[database design](database-design.md#workspace-authorization-runtime-select-scope).
+Unit/security cases remain independent of a database; PostgreSQL integration
+requires its own successful isolated-target safety preflight. This documentation
+does not authorize applying the SELECT grants. Keep migrations, routes, writer
+behavior, grant administration, RLS, and production deployment outside this gate.
+
 ## Phase 02 executed evidence
 
 Phase 02 completion was accepted by the owner after reproducing the full suite and all 26 PostgreSQL cases against `pipesentinel_test`. The development database was not targeted by that reproduction.
@@ -81,10 +110,10 @@ Unit/offline tests isolate both runtime and migration settings and verify alias 
 
 The runner privately supplies the explicit three test variables from [operations](operations.md). It cannot select normal development; it requires matching local targets/roles, no query overrides and exact consent. Existing rows/unexpected tables stop testing. Downgrade locks domain tables and refuses any rows before dropping empty test tables; it never removes a database or touches development. In-process API readiness was checked separately against the migrated development runtime role.
 
-Ruff/mypy/offline compatibility/lock checks pass as recorded in the [report](phase02-review.md). No test count establishes exhaustive concurrency, security, load or recovery verification. Phase 03 authentication/RBAC/RLS tests remain future work.
+Ruff/mypy/offline compatibility/lock checks passed as recorded in the historical [Phase 02 report](phase02-review.md). No test count establishes exhaustive concurrency, security, load or recovery verification. Phase 03 tests exist for implemented token, identity, organization and workspace assessment behavior; live-provider, gated PostgreSQL workspace, RLS, deployment-log and production-isolation verification remain incomplete.
 
 ## Phase 03.02 authentication test gates
 
-Phase 03.02 implemented deterministic checks for valid tokens; signature, issuer, audience, required expiry, not-before and algorithm rejection; exact discovery issuer; JWKS loading and rotation refresh; provider outage; configuration bounds; and sanitized API success/failure. Eight concurrent unknown-key lookups produce one refresh in the local fake-provider test. Tests use local deterministic keys and a loopback fake provider, not a live identity provider. Access-token-type validation, JWKS response-size/global refresh bounds and deployment/proxy log redaction remain gates. Authentication success proves identity only, not organization/workspace authorization. RLS remains unimplemented until later stages.
+Phase 03.02 tests cover RFC 9068 access-token typing and required claims, signature/issuer/audience/time checks, subject shape, exact discovery issuer, bounded JWKS bytes and key count, duplicate signing-key IDs, rotation, failed-fetch cooldown, cross-provider refresh sharing, outage and sanitized API failures. Eight concurrent unknown-key lookups produce one refresh in the loopback fake-provider test. This is per-process behavior, not distributed coordination. Tests do not verify a live provider, whether its subject is human, or proxy/server/tracing log redaction. Authentication success proves token identity claims only, not organization/workspace authorization. RLS remains unimplemented.
 
 Combined post-implementation regression: **140 passed, zero skipped, one existing Starlette/HTTPX deprecation warning**, including all 26 PostgreSQL cases against `pipesentinel_test`. Development was not targeted by this run. The warning remains technical debt; no dependency change was made for it.

@@ -4,13 +4,13 @@ PipeSentinel Database Design
 
 Earlier preparation and authorization checkpoints below are historical where superseded by this entry.
 
-**Owner-approved 03.04 design, 2026-12-28:** [P1–P8](phase03-04-authorization-matrix.md) are accepted. Earlier owner/admin “manage non-owner members” wording is superseded: only owners may assign/remove administrator roles or mutate an existing administrator membership; admins manage current ordinary members only. Implementation is authorized for assessment and trusted resolution only, without new writers, directory output, routes, migrations or grants. Phase 03.04.1–03.04.7 are formally owner accepted within the assessment-only scope on 2026-12-28; Phase 03.05 implementation remains gated.
+**Owner-approved 03.04 design, 2026-12-28:** [P1–P8](phase03-04-authorization-matrix.md) are accepted. Earlier owner/admin “manage non-owner members” wording is superseded: only owners may assign/remove administrator roles or mutate an existing administrator membership; admins manage current ordinary members only. Implementation is authorized for assessment and trusted resolution only, without new writers, directory output, routes, migrations or grants. Phase 03.04.1–03.04.7 are formally owner accepted within the assessment-only scope on 2026-12-28.
 
-**Formal scoped acceptance, 2026-12-27:** the owner accepted [Phase 03.03](phase03-03-acceptance-review.md) based on preserved-cluster/volume recovery from 55432 to 15432, the reviewed test-only receipt/function migration and grants, 78 PostgreSQL passes and 353 full-suite passes with zero skips and passing static checks. This does not accept all Phase 03, production authentication/authorization or tenant isolation. Residual security and lifecycle gates remain; the [03.04 owner-led matrix exercise](phase03-04-organization-action-policy-plan.md) must be approved before implementation. Historical evidence below retains its original scope/counts.
+**Formal scoped acceptance, 2026-12-27:** the owner accepted [Phase 03.03](phase03-03-acceptance-review.md) based on preserved-cluster/volume recovery from 55432 to 15432, the reviewed test-only receipt/function migration and grants, 78 PostgreSQL passes and 353 full-suite passes with zero skips and passing static checks. This did not accept all Phase 03, production authentication/authorization or tenant isolation. At that checkpoint, the 03.04 matrix was still pending; it was later approved and scoped accepted on 2026-12-28 as recorded above. Historical evidence below retains its original scope/counts.
 
 **2026-12-27 review gate:** [Activation preparation review](phase03-03-activation-preparation-review.md) records historical preparation authorization, the resolved workspace-policy conflict and deferred lifecycle scope. The owner has since confirmed explicit workspace grants for every human and deferred lifecycle adapters/linking/status work; see the [port-migration checkpoint](postgres-host-port-migration.md#accepted-owner-decisions). That preparation history does not authorize additional execution or later phases.
 Phase: 02.10 — Tenant ownership and authorization design
-Status: historical Phase 02 nine-table foundation verified at 0001_foundation; the owner-accepted 03.03 isolated test schema is now at 0002_org_provisioning with ten domain tables and the constrained actor-lock function. No development upgrade was included. Authorization/RLS and the action matrix remain Phase 03 proposals, not enforced behavior. See [Phase 02 review](phase02-review.md).
+Status: historical Phase 02 nine-table foundation verified at 0001_foundation; the owner-accepted 03.03 isolated test schema is now at 0002_org_provisioning with ten domain tables and the constrained actor-lock function. No development upgrade was included. The owner-approved workspace policy and assessment-only backend service are implemented; PostgreSQL integration remains unverified, and the exact additional SELECT scope below is not applied. RLS remains unimplemented. See [Phase 02 review](phase02-review.md).
 1. Architecture and conventions
 PipeSentinel is a batch-first, modular-monolith B2B platform for data and ML pipeline reliability, with a future hosted SaaS deployment. The initial database uses PostgreSQL, a shared database and shared app schema, organization-based ownership, synchronous SQLAlchemy/Psycopg access, and Alembic migrations.
 - organization_id is the canonical tenant identifier. A workspace belongs to exactly one organization.
@@ -229,7 +229,47 @@ Still to approve: OIDC provider and token-validation configuration, credential v
 - SQLAlchemy
 - Alembic
 17. Phase 02.11 reconciliation
-Both development and isolated test `app` schemas now contain the nine migrated records plus Alembic version state. Authorization and RLS remain missing. See [proposed SaaS ADR](adr/0008-organization-saas-model.md), [development status](development-status.md) and [security findings](security-model.md). Earlier local management-token plans need a reviewed bootstrap mapping; v0.7 must not defer security gates for shared access. Source identity/deduplication namespace, inactive-pipeline handling of accepted work, sensitive-table grants and audit design remain unresolved. The reference names above are a reading list, not reviewed citations or integration evidence; consult exact-version official sources during implementation review.
+Historical Phase 02.11 checkpoint: both development and isolated test `app` schemas contained the nine migrated records plus Alembic version state. Its statement that authorization was missing predates the owner-approved workspace action policy and assessment-only service. Production authorization integration, RLS, the approved workspace runtime SELECT scope and actual grant application remain incomplete or separately gated. See [proposed SaaS ADR](adr/0008-organization-saas-model.md), [development status](development-status.md) and [security findings](security-model.md). Earlier local management-token plans need a reviewed bootstrap mapping; v0.7 must not defer security gates for shared access. Source identity/deduplication namespace, inactive-pipeline handling of accepted work, sensitive-table grants and audit design remain unresolved. The reference names above are a reading list, not reviewed citations or integration evidence; consult exact-version official sources during implementation review.
+
+## Workspace authorization runtime SELECT scope
+
+**Owner-approved design, 2026-12-30; not applied.** The approved runtime evidence
+and response projections require these exact column SELECT sets on the three
+workspace-related tables:
+
+| Table | Approved columns | Purpose |
+|---|---|---|
+| `workspaces` | `id`, `organization_id`, `is_active`, `name`, `slug`, `description` | Bind selected workspace to trusted organization, check activity, return approved detail projection. |
+| `workspace_memberships` | `organization_id`, `workspace_id`, `organization_membership_id`, `role`, `status` | Bind active Viewer/Operator grant to exact active organization membership and workspace. `id` is not needed. |
+| `pipelines` | `id`, `organization_id`, `workspace_id`, `is_active`, `external_id`, `name`, `slug`, `pipeline_type`, `description` | Bind active pipeline to exact organization/workspace and return approved list/detail fields. |
+
+The previously recorded Phase 03.04 test-runtime baseline is exactly:
+
+| Table | Existing recorded SELECT columns |
+|---|---|
+| `users` | `id`, `status` |
+| `user_identities` | `user_id`, `issuer`, `subject` |
+| `organizations` | `id`, `status` |
+| `organization_memberships` | `id`, `organization_id`, `user_id`, `role`, `status` |
+| `organization_provisioning_requests` | `creator_user_id`, `request_key`, `name`, `slug`, `organization_id` |
+
+That is 17 columns in historical isolated-test evidence, not a fresh database
+observation. The approved three-table delta above adds 20 named columns to that
+recorded design; do not infer the effective live ACL from this documentation.
+The same historical test record reports 14 column-level INSERT privileges, zero
+column-level UPDATE privileges, and no table-level SELECT/INSERT/UPDATE on domain
+tables. Current development-database privileges remain unverified.
+
+This is a narrow column-level SELECT design. It does not approve table-level
+SELECT, PUBLIC access, grant option, or new INSERT/UPDATE/DELETE/TRUNCATE/
+REFERENCES/TRIGGER/MAINTAIN privileges. The historical 17-column SELECT set for
+identity, account, organization, membership, and provisioning receipt remains a
+separate recorded Phase 03.04 test-database fact; it is not a fresh observation
+of current development privileges. The approved three-table delta is not applied
+to any database. Execution requires separate exact-target authorization and a
+fresh isolated-target safety preflight. Never use migrator or owner access as a
+runtime fallback. The complete policy and projections are in the [security
+model](security-model.md#owner-approved-workspace-action-policy--2026-12-30).
 
 ## Phase 02 implementation clarifications
 
@@ -237,7 +277,7 @@ There are **nine** initial tables (sections 2-10); the earlier reconciliation's 
 
 Slugs use lowercase alphanumeric segments separated by single hyphens. CHECK constraints reject blank required names/identifiers, invalid status/role/type/permission values, empty verifier bytes, non-positive verifier versions and invalid expiry/revocation combinations. Optional contact fields remain nullable and do not grant identity or membership. UUID/time defaults are server-side. SQLAlchemy updates emit `updated_at=now()`; raw SQL writers must explicitly maintain it. PostgreSQL transaction timestamps need not increase within one transaction.
 
-Relationships are read-only ORM navigation (`viewonly=True`), avoiding overlapping composite-key write paths and ORM cascades. Owning services set FK fields explicitly. Ownership immutability, last-owner continuity and action permissions require Phase 03 service/transaction rules; row constraints alone do not enforce them. No verifier algorithm or fake authentication is implemented. Verifier columns are deferred with raise-on-access; this reduces accidental ORM reads but is not encryption or a security boundary against privileged SQL. All candidate indexes are initially represented; overlapping index cost remains subject to measured workload review. Runtime table grants remain closed pending Phase 03.
+Relationships are read-only ORM navigation (`viewonly=True`), avoiding overlapping composite-key write paths and ORM cascades. Owning services set FK fields explicitly. Ownership immutability, last-owner continuity and action permissions require Phase 03 service/transaction rules; row constraints alone do not enforce them. A bearer verifier and local fake-provider tests were added in Phase 03.02; they do not authenticate producer credentials or prove tenant isolation. Verifier columns are deferred with raise-on-access; this reduces accidental ORM reads but is not encryption or a security boundary against privileged SQL. All candidate indexes are initially represented; overlapping index cost remains subject to measured workload review. Runtime table grants remain separately gated.
 
 
 ## Verified Phase 02 checkpoint

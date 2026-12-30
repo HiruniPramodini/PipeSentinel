@@ -4,13 +4,13 @@
 
 Earlier preparation and authorization checkpoints below are historical where superseded by this entry.
 
-**Owner-approved 03.04 design, 2026-12-28:** [P1–P8](phase03-04-authorization-matrix.md) are accepted. Earlier owner/admin “manage non-owner members” wording is superseded: only owners may assign/remove administrator roles or mutate an existing administrator membership; admins manage current ordinary members only. Implementation is authorized for assessment and trusted resolution only, without new writers, directory output, routes, migrations or grants. Phase 03.04.1–03.04.7 are formally owner accepted within the assessment-only scope on 2026-12-28; Phase 03.05 implementation remains gated.
+**Owner-approved 03.04 design, 2026-12-28:** [P1–P8](phase03-04-authorization-matrix.md) are accepted. Earlier owner/admin “manage non-owner members” wording is superseded: only owners may assign/remove administrator roles or mutate an existing administrator membership; admins manage current ordinary members only. Implementation is authorized for assessment and trusted resolution only, without new writers, directory output, routes, migrations or grants. Phase 03.04.1–03.04.7 are formally owner accepted within the assessment-only scope on 2026-12-28.
 
-**Formal scoped acceptance, 2026-12-27:** the owner accepted [Phase 03.03](phase03-03-acceptance-review.md) based on preserved-cluster/volume recovery from 55432 to 15432, the reviewed test-only receipt/function migration and grants, 78 PostgreSQL passes and 353 full-suite passes with zero skips and passing static checks. This does not accept all Phase 03, production authentication/authorization or tenant isolation. Residual security and lifecycle gates remain; the [03.04 owner-led matrix exercise](phase03-04-organization-action-policy-plan.md) must be approved before implementation. Historical evidence below retains its original scope/counts.
+**Formal scoped acceptance, 2026-12-27:** the owner accepted [Phase 03.03](phase03-03-acceptance-review.md) based on preserved-cluster/volume recovery from 55432 to 15432, the reviewed test-only receipt/function migration and grants, 78 PostgreSQL passes and 353 full-suite passes with zero skips and passing static checks. This did not accept all Phase 03, production authentication/authorization or tenant isolation. At that checkpoint, the 03.04 matrix was still pending; it was later approved and scoped accepted on 2026-12-28 as recorded above. Historical evidence below retains its original scope/counts.
 
 **2026-12-27 review gate:** [Activation preparation review](phase03-03-activation-preparation-review.md) records historical preparation authorization, the resolved workspace-policy conflict and deferred lifecycle scope. The owner has since confirmed explicit workspace grants for every human and deferred lifecycle adapters/linking/status work; see the [port-migration checkpoint](postgres-host-port-migration.md#accepted-owner-decisions). That preparation history does not authorize additional execution or later phases.
 
-Status: accepted architecture with Phase 02 nine-table persistence/readiness and owner-accepted Phase 03.03 internal provisioning; the isolated test schema additionally contains the verified receipt table and constrained lock function. Authorization, scoped ingestion, workers and RLS remain missing. See [Phase 02 review](phase02-review.md).
+Status: accepted architecture with the Phase 02 foundation and scoped Phase 03 identity, organization and action-assessment services. The isolated test schema has the verified Phase 03.03 receipt table and actor-lock function. Workspace assessment code is implemented, but its runtime SELECT scope is unapplied; protected resource routes, scoped ingestion, workers and RLS remain absent. No tenant-isolation or production-readiness claim is made. See [development status](development-status.md).
 
 ## Boundaries and deployment
 
@@ -36,6 +36,20 @@ flowchart LR
 ```
 
 The SDK is a convenience client, not the source of truth for validation. Producers may use HTTP directly. Versioned request/response models and contract tests prevent accidental incompatibility. OpenTelemetry and OpenLineage adapters remain future work, not supported protocols.
+
+### Workspace authorization architecture boundary
+
+The owner-approved workspace policy now has a resolver-backed, read-only
+assessment service. The service owns a fresh transaction and one bounded SELECT
+per assessment; pipeline detail/list data joins the same statement snapshot as
+the identity, membership, workspace and grant evidence. A pure action policy
+returns an ephemeral result and discards private evidence. Workspace roles come
+only from the persisted grant. The existing Phase 03.04 organization assessment
+still does not query workspace tables. No HTTP route or writer exists under this
+approval, and the application runtime cannot use the new service until its
+separately gated SELECT grants are applied. A future mutation must re-resolve
+evidence in its own transaction; locking and revocation-race semantics require a
+separate writer design.
 
 ## Module ownership
 
@@ -109,10 +123,10 @@ See [database design](database-design.md) and [ADR 0008](adr/0008-organization-s
 
 Owners/admins have action-specific organization-management permissions; admins cannot manage owners. Every human, including owners/admins, needs an explicit workspace operator/viewer grant for pipeline and incident access. Revoked memberships override grants. Producer credentials are separate machine principals in one organization/workspace with explicit pipeline `observations:write` grants; human management roles do not grant ingestion.
 
-Resolve trusted context from verified identity/credential, then check action and resource ownership. Carry context through services, persistence, work items and evidence/artifact access. Planned transaction-local RLS must protect reads/writes alongside application workspace checks and composite constraints. Organization-only filtering cannot enforce sibling-workspace permissions. Global lookup, worker discovery and maintenance require narrow access paths. Nine ORM table definitions and an applied migration exist; tenant tables are deployed in development/test, but no authorization subsystem, scoped ingestion or RLS policies are implemented. A bootstrap workspace is not a bypass.
+Resolve trusted context from verified identity/credential, then check action and resource ownership. Carry context through services, persistence, work items and evidence/artifact access. Planned transaction-local RLS must protect reads/writes alongside application workspace checks and composite constraints. Organization-only filtering cannot enforce sibling-workspace permissions. Global lookup, worker discovery and maintenance require narrow access paths. Phase 03 provides internal identity and resolver-backed action assessments, but no protected resource routes, scoped ingestion, or RLS policies. A bootstrap workspace is not a bypass.
 
 ## Phase 02 infrastructure lifecycle
 
 `create_app()` is a composition root with lazy settings loading at lifespan startup. One engine/session factory belongs to each application process; shutdown disposes the pool. Native `python -m pipesentinel` supplies validated host/port to Uvicorn. Neither imports nor startup create tables or run migrations. Readiness connects on demand in a synchronous route.
 
-`get_session` yields one Session per request and closes it on every exit without committing. Services start `with session.begin():` before their first query/write: normal completion commits; exceptions roll back. Do not nest a second begin after autobegin, share Sessions concurrently, or infer tenant authorization from a request-scoped session. Phase 03 must set trusted transaction-local context inside each new tenant transaction, including worker units; it must not rely on persistent connection state. See the [learning and file guide](phase02-review.md).
+`get_session` yields one Session per request and closes it on every exit without committing. Services start `with session.begin():` before their first query/write: normal completion commits; exceptions roll back. Do not nest a second begin after autobegin, share Sessions concurrently, or infer tenant authorization from a request-scoped session. A future RLS design must set trusted transaction-local context inside each tenant transaction, including worker units; it must not rely on persistent connection state. See the [learning and file guide](phase02-review.md).

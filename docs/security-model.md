@@ -4,11 +4,11 @@
 
 Earlier preparation and authorization checkpoints below are historical where superseded by this entry.
 
-**Owner-approved 03.04 design, 2026-12-28:** [P1–P8](phase03-04-authorization-matrix.md) are accepted. Earlier owner/admin “manage non-owner members” wording is superseded: only owners may assign/remove administrator roles or mutate an existing administrator membership; admins manage current ordinary members only. Implementation is authorized for assessment and trusted resolution only, without new writers, directory output, routes, migrations or grants. Phase 03.04.1–03.04.7 are formally owner accepted within the assessment-only scope on 2026-12-28; Phase 03.05 implementation remains gated.
+**Owner-approved 03.04 design, 2026-12-28:** [P1–P8](phase03-04-authorization-matrix.md) are accepted. Earlier owner/admin “manage non-owner members” wording is superseded: only owners may assign/remove administrator roles or mutate an existing administrator membership; admins manage current ordinary members only. Implementation is authorized for assessment and trusted resolution only, without new writers, directory output, routes, migrations or grants. Phase 03.04.1–03.04.7 are formally owner accepted within the assessment-only scope on 2026-12-28.
 
-**Formal scoped acceptance, 2026-12-27:** the owner accepted [Phase 03.03](phase03-03-acceptance-review.md) based on preserved-cluster/volume recovery from 55432 to 15432, the reviewed test-only receipt/function migration and grants, 78 PostgreSQL passes and 353 full-suite passes with zero skips and passing static checks. This does not accept all Phase 03, production authentication/authorization or tenant isolation. Residual security and lifecycle gates remain; the [03.04 owner-led matrix exercise](phase03-04-organization-action-policy-plan.md) must be approved before implementation. Historical evidence below retains its original scope/counts.
+**Formal scoped acceptance, 2026-12-27:** the owner accepted [Phase 03.03](phase03-03-acceptance-review.md) based on preserved-cluster/volume recovery from 55432 to 15432, the reviewed test-only receipt/function migration and grants, 78 PostgreSQL passes and 353 full-suite passes with zero skips and passing static checks. This did not accept all Phase 03, production authentication/authorization or tenant isolation. At that checkpoint, the 03.04 matrix was still pending; it was later approved and scoped accepted on 2026-12-28 as recorded above. Historical evidence below retains its original scope/counts.
 
-Status: Phase 02 locally verified and owner accepted. Phase 03.01 architecture direction and Phase 03.02 bearer-token verification are owner accepted. Explicit access-token type validation, JWKS response-size/global refresh bounds and deployment/proxy log-redaction verification remain gaps. Phase 03.03 internal identity/account/organization provisioning is scoped owner accepted; provider deployment, browser session/callback flow, successful linking/status management and general authorization remain future work. Zero tables have RLS enabled; tenant isolation is not established. Development future-table default grants remain gated and unchanged. See [Phase 02 review](phase02-review.md).
+Status: Phase 02 is accepted within its local scope; Phase 03.01 architecture, Phase 03.03 internal provisioning and Phase 03.04 assessment work retain their recorded scoped acceptance. Phase 03.02 now requires RFC 9068 access-token typing and claims, bounded JWKS bytes/keys, and a shared per-process refresh gate. Provider-specific human-grant validation, cross-process refresh coordination and deployment/proxy log-redaction evidence remain open. Phase 03.05 workspace assessments are implemented and locally tested; PostgreSQL integration remains pending because its separately gated runtime SELECT scope is unapplied. Provider deployment, browser session/callback flow, identity linking/status management, writers, RLS and tenant isolation remain future or unverified work. No production readiness is established. See [development status](development-status.md).
 
 ## Purpose, threats and trust boundaries
 
@@ -20,7 +20,7 @@ Boundaries: external producer to ingestion; operator browser to API; API to data
 
 ## Incremental identity and authorization
 
-**Approved policy; organization assessments implemented, workspace and mutation enforcement deferred:** follow the [database design](database-design.md) action matrix. Organization roles are owner/admin/member; all humans, including owners/admins, need explicit workspace operator/viewer grants for pipeline and incident data access. Organization management permissions are action-specific; self-granting workspace access is restricted and audited. Admins cannot manage owners. Active user, organization, membership, workspace and applicable grant status are required. Revocation overrides grants. Last-active-owner continuity needs a concurrency-safe protocol.
+**Approved policy; organization and workspace assessment services implemented, routes and mutation enforcement deferred:** follow the [workspace action policy](#owner-approved-workspace-action-policy--2026-12-30). Organization roles are owner/admin/member; all humans, including owners/admins, need explicit workspace operator/viewer grants for supported pipeline reads. Organization management permissions are action-specific; workspace-grant administration and self-grant remain deferred. Admins cannot manage owners. Active user, organization, membership, workspace and applicable grant status are required. Revocation overrides grants. Last-active-owner continuity needs a concurrency-safe protocol.
 
 Global users map from verified OIDC issuer/subject identities, not email matching. Producer credentials are separate machine principals owned by one organization/workspace, with explicit pipeline `observations:write` grants. Missing, expired, revoked or out-of-scope credentials deny ingestion. Human management roles do not grant observation submission. Disclose secrets once and store only a separately reviewed non-recoverable verifier.
 
@@ -28,11 +28,81 @@ Global users map from verified OIDC issuer/subject identities, not email matchin
 
 Use an established suitable identity provider instead of creating password storage. Keycloak is preferred for local evaluation, while the application remains provider-independent. Authorization Code with PKCE and a backend-for-frontend session are preferred browser candidates. Alternatives include managed providers, trading operational work against cost/control. Provider version, callback validation, cookie/CSRF details and logout semantics remain implementation gates. No provider is deployed. OAuth access authorization and OIDC user identity are related but not interchangeable concepts.
 
-**Implemented Phase 03.02 slice:** the API accepts bearer access tokens and verifies RS256 signature, configured issuer and audience, required `exp`/`iss`/`aud`/`sub` claims, and token time validity. OIDC discovery requires an exact issuer match. JWKS uses PyJWT's key-set cache (300-second default) and unknown-`kid` refresh with a bounded five-second default cooldown. Provider request timeout defaults to three seconds. Key material is never logged; credential failures use sanitized 401 responses, while unavailable discovery/JWKS returns sanitized 503. `/api/v1/auth/me` returns only verified issuer and subject. OIDC settings are disabled unless issuer and audience are both configured. Local development may use loopback HTTP; other environments require HTTPS.
+**Implemented Phase 03.02 slice:** the API accepts bearer tokens only when the signed JWT header has `typ=at+jwt` or `application/at+jwt` (case-insensitive), uses RS256, and has valid configured issuer/audience and `exp`, `iat`, `jti`, `client_id`, and `sub` claims. Subject, client ID and token ID strings are bounded and reject controls/non-ASCII. This access-token profile follows [RFC 9068](https://www.rfc-editor.org/rfc/rfc9068.html) (reviewed 2026-12-30); the profile's explicit type is required to distinguish ID-token-shaped JWTs. OIDC discovery requires an exact issuer match. Discovery and JWKS responses are read with a 1 MB cap; a JWKS set is limited to 100 keys and rejects ambiguous signing `kid` values. Provider instances for the same issuer share one client/cache and a 1–300 second refresh gate per process (default five seconds), including failed JWKS fetches. Provider request timeout defaults to three seconds. Credential failures use sanitized 401 responses; unavailable or malformed provider responses use sanitized 503 responses. Application handlers do not echo or log bearer credentials in the tested error path. OIDC settings are disabled unless issuer and audience are both configured. Local development may use loopback HTTP; other environments require HTTPS.
 
-**Owner acceptance and residual security gates:** 140 tests pass, including focused concurrent refresh coverage. PyJWT's signing-key lookup lock serializes refresh/lookups per client, and the test confirms eight concurrent unknown-key lookups produced one JWKS refresh. Cache TTL (300 seconds), unknown-key cooldown (five seconds) and network timeout (three seconds) bound JWKS requests per process. JWKS response bytes are not capped by the adapter, and multi-process refresh rate has not been measured or globally coordinated. The verifier does not inspect a standardized `typ=at+jwt` header or provider-specific access-token marker; a correctly signed/audience-matching non-access JWT is not explicitly distinguished. Decide a provider-compatible access-token type policy and test ID-token rejection before shared exposure. Application auth responses do not echo token values and this code emits no token logs, but reverse-proxy, server access, tracing and deployment log redaction were not verified.
+**Verification and remaining gates:** focused local tests cover the RFC 9068 type/required claims, ID-token-shaped rejection, capped discovery/JWKS parsing, key-count/duplicate-kid rejection, failed-fetch retry cooldown, and eight concurrent unknown-key lookups. These use deterministic keys and a loopback fake issuer, not a live provider. The RFC profile allows access tokens from client-credentials grants and does not define a universal human-versus-client claim. The verifier checks the shape of `sub` but cannot prove it identifies a person. Before human API use, select an issuer and require a trusted issuer-specific claim or grant policy that excludes client credentials. The shared JWKS gate is process-wide only; multiple API processes do not coordinate refreshes. No proxy or production deployment is configured, so reverse-proxy, server access, tracing and deployment log redaction remain unverified. These are release gates, not claims that the security phase is complete.
 
 This slice does not implement Authorization Code exchange, browser cookies/session/CSRF, provider logout, account bootstrap, identity linking, membership checks, RBAC, producer credentials, RLS, or tenant isolation. It establishes an external principal only.
+
+### Owner-approved workspace action policy — 2026-12-30
+
+The owner accepted a 16-action matrix with 3 organization roles (`owner`, `admin`,
+`member`) crossed with 3 workspace-grant states (none, `viewer`, `operator`):
+**144 combinations**. Outcomes are identical across organization roles for the
+same grant. Every human, including organization owners and admins, needs an
+explicit active grant. Organization role never supplies workspace access or
+elevates a Viewer grant.
+
+`ALLOW` means assessment eligibility in the current assessment only. It does not
+create durable authority or authorize a later mutation. Every future writer must
+re-resolve trusted evidence and assess the exact action inside its own transaction.
+Missing, inactive, revoked, suspended, unknown, ambiguous, inconsistent,
+cross-organization or cross-workspace evidence fails closed. Caller-provided IDs
+are selectors, not authority. Never use another user's grant or a privileged
+database fallback. Unknown actions deny; recognized unsupported actions remain
+DEFERRED and non-allowing.
+
+| Action | No grant | Viewer | Operator | Scope |
+|---|---|---|---|---|
+| `workspace.view_details` | DENY | ALLOW* | ALLOW* | `id`, `name`, `slug`, `description` |
+| `workspace.view_configuration` | DENY | DEFERRED | DEFERRED | No separate configuration contract |
+| `pipeline.list` | DENY | ALLOW* | ALLOW* | Active pipelines in exact workspace only |
+| `pipeline.view_details` | DENY | ALLOW* | ALLOW* | Exact active pipeline in authorized workspace |
+| `pipeline.view_configuration` | DENY | DEFERRED | DEFERRED | No configuration model/contract |
+| `pipeline.view_metrics` | DENY | DEFERRED | DEFERRED | No metrics model/contract |
+| `pipeline.create` | DENY | DENY | ALLOW* | Eligibility only; no writer or INSERT permission |
+| `pipeline.update_metadata` | DENY | DEFERRED | DEFERRED | No approved mutable-field/validation contract |
+| `pipeline.update_configuration` | DENY | DEFERRED | DEFERRED | No configuration mutation contract |
+| `pipeline.pause` | DENY | DEFERRED | DEFERRED | No pause state/lifecycle contract |
+| `pipeline.resume` | DENY | DEFERRED | DEFERRED | No resume state/lifecycle contract |
+| `pipeline.trigger_execution` | DENY | DEFERRED | DEFERRED | No execution/run contract |
+| `pipeline.delete` | DENY | DEFERRED | DEFERRED | No deletion lifecycle contract |
+| `incident.view_details` | DENY | DEFERRED | DEFERRED | No incident model |
+| `incident.acknowledge` | DENY | DEFERRED | DEFERRED | No incident model/state |
+| `incident.resolve` | DENY | DEFERRED | DEFERRED | No incident model/state |
+
+The four ALLOW* outcomes are assessment eligibility only and apply identically
+for Owner, Admin, and Member; all 16 no-grant outcomes are DENY. Viewer is
+read-only. Operator receives only the action-specific eligibility shown above.
+Workspace discovery/listing and workspace-grant creation, role changes,
+revocation, reinstatement, self-grant, and grant administration/audit are outside
+this matrix and deferred. Unsupported configuration, metrics, lifecycle,
+execution, deletion, and incident actions remain deferred.
+
+The trusted evidence chain is verified issuer/subject → exact local identity and
+active user → active organization → exact active organization membership → active
+workspace in that organization → active grant bound to that membership and
+workspace → exact active pipeline in the same organization/workspace for pipeline
+read actions. `workspace_memberships` is the sole source of Viewer/Operator role.
+Composite foreign keys support structural consistency but do not replace request
+authorization. Lists must be constrained to the trusted workspace in the query
+before rows are returned.
+
+### Approved read projections
+
+- Workspace details: `id`, `name`, `slug`, `description`.
+- Pipeline details: `id`, `external_id`, `name`, `slug`, `pipeline_type`,
+  `description`.
+- Pipeline list: `id`, `external_id`, `name`, `slug`, `pipeline_type`; default
+  page size 50, maximum 100; no `description`.
+
+The owner approved these projections and the assessment-only backend
+implementation/testing scope on 2026-12-30. Resolver-backed service assessments
+now return these projections for supported read actions; no HTTP routes or
+writers are part of the implementation. Actual PostgreSQL privilege changes
+remain separately gated. No migrations, production use, or deferred capability
+are authorized by that approval. See the exact SELECT scope in the [database
+design](database-design.md#workspace-authorization-runtime-select-scope).
 
 ## Tenant-aware foundation
 
@@ -69,11 +139,11 @@ Require negative tests for each action/role, cross-tenant read/write/link, revok
 
 References retained from the 2026-12-09 assessment, not integration verification: [OWASP multi-tenant guidance](https://cheatsheetseries.owasp.org/cheatsheets/Multi_Tenant_Security_Cheat_Sheet.html), [PostgreSQL RLS](https://www.postgresql.org/docs/current/ddl-rowsecurity.html), [Docker daemon access](https://docs.docker.com/engine/security/protect-access/). Recheck exact-version documentation when implementing.
 
-## Current findings after Phase 02 verification
+## Historical Phase 02 findings and current residuals
 
 - **Resolved:** template password is a placeholder; canonical settings/legacy aliases are tested; both configured roles authenticate. The migration blocker was a key discrepancy (`PIPESENTINEL_MIGRATION_DATABASE_URL` versus the old bare alias), not a verified failure of the canonical password. The actual .env was not modified.
 - **Historical foundation grants, with accepted test-only additions:** runtime/PUBLIC have no whole-table domain/version privileges. The current isolated test column/function capabilities are documented in the accepted 03.03 evidence; development permissions were not expanded or reverified by that test migration. Runtime has schema USAGE but no CREATE. App/migrator have no memberships or privileged global flags. New test-database defaults are closed; development old future-table SELECT/INSERT/UPDATE defaults remain unchanged and explicitly gated for scoped remediation. No weakening or global role change was used to pass tests.
 - **Producer verifier protection:** credential verifier columns are deferred/raise-on-access and runtime cannot read the table. Producer credential issuance/verification and a privileged lookup mechanism are not implemented. The separate Phase 03.02 human bearer-token verifier does not authenticate producers. ORM representation protections alone are not an authorization boundary.
-- **Accepted Phase 03.01 direction:** provider-independent OIDC, Keycloak local preference, backend-for-frontend session candidate, explicit workspace grants for all human pipeline/incident reads, separate machine principals, trusted transaction-local context, RLS defense in depth and least-privilege roles. **Unresolved implementation gates:** CSRF/cookie/logout details, bootstrap/identity linking, narrow lookup, last-owner/user-suspension concurrency, revocation/accepted-work semantics, precise workspace actions, RLS policies and scoped grants. Row constraints do not enforce those policies.
+- **Accepted Phase 03.01 direction:** provider-independent OIDC, Keycloak local preference, backend-for-frontend session candidate, explicit workspace grants for all human pipeline/incident reads, separate machine principals, trusted transaction-local context, RLS defense in depth and least-privilege roles. The workspace action matrix is now owner approved and assessment code is implemented. **Unresolved implementation gates:** CSRF/cookie/logout details, bootstrap/identity linking, narrow lookup, last-owner/user-suspension concurrency, revocation/accepted-work semantics, RLS policies and scoped grants. Row constraints do not enforce those policies.
 - **Remaining release gates:** audit/retention, quotas, recovery, dependency warning/security assessment and any prior template-secret exposure/rotation review if the value was used. No compliance or production claim.
-- **Evidence limits:** Phase 02's 109-test suite, including 26 PostgreSQL cases, passed; Phase 03.02 adds focused human-token tests. Phase 03 role/action/cross-tenant/RLS tests do not exist. RLS is enabled on zero tables. Connectivity/schema correctness, token authentication and relational ownership are not tenant isolation. No shared/public deployment is authorized.
+- **Evidence limits:** Phase 02's 109-test suite, including 26 PostgreSQL cases, passed at its historical checkpoint. Phase 03 now has focused token, identity, organization and workspace policy tests, but the workspace PostgreSQL suite remains approval-gated. RLS is enabled on zero tables. Connectivity/schema correctness, token authentication and relational ownership are not tenant isolation. No shared/public deployment is authorized.
