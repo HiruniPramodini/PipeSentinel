@@ -60,7 +60,7 @@ class Settings(BaseSettings):
     )
     oidc_jwks_refresh_cooldown_seconds: int = Field(
         default=5,
-        ge=0,
+        ge=1,
         le=300,
         validation_alias="PIPESENTINEL_OIDC_JWKS_REFRESH_COOLDOWN_SECONDS",
     )
