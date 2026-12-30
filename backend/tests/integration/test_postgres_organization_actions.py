@@ -47,7 +47,7 @@ def policy_database(request):
     ):
         pytest.skip("Exact-target assessment synthetic-write/cleanup approval required")
     engines = request.getfixturevalue("organization_engines")
-    assert_isolated_head(*engines, Base.metadata)
+    assert_isolated_head(engines[0], engines[1], Base.metadata)
     return engines
 
 

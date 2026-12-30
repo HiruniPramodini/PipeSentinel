@@ -73,7 +73,7 @@ def restore_reviewed_grants(connection):
         connection.execute(text(statement))
 
 
-def assert_head_acl(connection, metadata):
+def assert_head_acl(connection, metadata, expected_reads=READS):
     for table in metadata.tables.values():
         for action in (
             "SELECT",
@@ -91,7 +91,7 @@ def assert_head_acl(connection, metadata):
             ).scalar_one()
         for column in table.columns:
             for action, allowed in (
-                ("SELECT", READS),
+                ("SELECT", expected_reads),
                 ("INSERT", INSERTS),
                 ("UPDATE", set()),
                 ("REFERENCES", set()),
@@ -111,9 +111,17 @@ def assert_head_acl(connection, metadata):
             "SELECT has_function_privilege(current_user,'app.lock_provisioning_actor(uuid)','EXECUTE')"
         )
     ).scalar_one()
+    assert not connection.execute(
+        text(
+            "SELECT table_name,column_name,privilege_type "
+            "FROM information_schema.column_privileges "
+            "WHERE table_schema='app' AND grantee IN (current_user,'PUBLIC') "
+            "AND is_grantable='YES'"
+        )
+    ).all()
 
 
-def assert_isolated_head(migrator, runtime, metadata):
+def assert_isolated_head(migrator, runtime, metadata, expected_reads=READS):
     """Read-only, fail-closed preflight shared by all enabled database fixtures."""
     require_head_approval()
     for engine, role in (
@@ -208,4 +216,4 @@ def assert_isolated_head(migrator, runtime, metadata):
                 "SELECT has_schema_privilege(current_user,'app','CREATE') OR has_database_privilege(current_user,current_database(),'CREATE') OR has_database_privilege(current_user,current_database(),'TEMP')"
             )
         ).scalar_one()
-        assert_head_acl(connection, metadata)
+        assert_head_acl(connection, metadata, expected_reads=expected_reads)
