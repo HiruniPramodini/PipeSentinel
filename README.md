@@ -5,7 +5,7 @@
 
 PipeSentinel is designed to help data and ML teams understand when a pipeline stops producing trustworthy outputs, gather the evidence needed to investigate, and coordinate a human-approved response. It observes pipelines operated by existing schedulers; it does not replace Airflow, cloud ETL, or other orchestration engines.
 
-> **Project status — Phase 02 complete locally; owner completion review pending.** The verified foundation includes configuration, SQLAlchemy engine/session lifecycle, readiness checks, a nine-table ORM and Alembic foundation, and scoped PostgreSQL verification. The recorded complete suite passed 109 tests, including 26 PostgreSQL integration cases. Phase 03 has not begun. Authentication, RBAC, RLS, tenant isolation, product workflows, ML detectors, frontend, and production deployment are not implemented. Details and evidence: [Phase 02 review](docs/phase02-review.md).
+> **Project status — Phase 03 security foundation implemented; final security gates remain.** The repository contains bearer-token verification, internal account/organization services, organization and workspace action assessments, and focused tests. Phase 03.03 and 03.04 retain their scoped owner acceptance. Workspace PostgreSQL verification is pending separately gated runtime SELECT privileges. Provider-specific human-subject validation, multi-process JWKS refresh coordination, and deployment/proxy log-redaction evidence also remain open. Phase 04 product implementation has not started. No production readiness or tenant-isolation claim is made; see [development status](docs/development-status.md) and [security model](docs/security-model.md).
 
 The requested [Launchpad README reference](https://github.com/SihanUdayaratna03/launchpad/blob/main/README.md) was not accessible through the available web reader during this work. Its contents and assets were not inspected or used; this design is based on PipeSentinel's local source-of-truth documents.
 
@@ -31,7 +31,7 @@ PipeSentinel's intended role is a shared reliability layer: producers report ver
 | Incidents and evidence | Group findings, preserve evidence references, and support investigation | Planned |
 | AI-assisted investigation | Summarize cited evidence, report uncertainty, and require human review | Future, v0.5 |
 | Operator interface and integrations | Provide incident workflows and scoped notifications | Future, v0.6–v0.8 |
-| Database foundation | Configuration, engine/session lifecycle, nine ORM tables, migrations and local verification | Implemented for Phase 02; owner review pending |
+| Database foundation | Configuration, engine/session lifecycle, ORM models, migrations and local verification | Phase 02 accepted within its local scope; Phase 03 workspace SELECT scope remains unapplied |
 
 The releases are gates rather than promises of capability today. The core reliability MVP spans v0.1–v0.4; see the [product requirements](docs/product-requirements.md) and [roadmap](docs/roadmap.md).
 
@@ -77,11 +77,11 @@ The ML lifecycle below is a future process, not an existing model service. Evalu
 
 ## Data model and security boundaries
 
-The current ORM foundation has nine tables covering organizations, workspaces, users and memberships, producer credentials/scopes, and pipeline registry records. It does not yet implement the broader observations, runs, findings, incidents, lineage, evidence, or work-item model. The conceptual illustration separates those future entities from the current foundation and does not define finalized schemas for them.
+The initial ORM foundation has nine tables; the owner-accepted Phase 03.03 provisioning model adds a receipt table in the isolated test schema. Current source also defines workspace memberships and pipeline registry records. The broader observations, runs, findings, incidents, lineage, evidence, and work-item model is not implemented. The conceptual illustration separates those future entities from the current foundation and does not define finalized schemas for them.
 
 ![Current foundation entities and conceptual future reliability records](docs/assets/database-architecture.svg)
 
-Organization and workspace ownership is an accepted architectural direction. Complete identity workflows, authentication, authorization, membership enforcement, tenant-scoped services, and RLS are not implemented. Composite database relationships can prevent invalid references but do not authorize reads. No public or shared deployment is approved until security and tenant-isolation gates pass.
+Bearer verification and internal identity/account/organization services are implemented. Organization and workspace action assessment services enforce explicit membership/grant evidence for their approved scopes, but protected resource routes and general writers are absent. Identity linking, lifecycle management, RLS, and tenant isolation remain incomplete. Composite database relationships can prevent invalid references but do not authorize reads. No public or shared deployment is approved until security and tenant-isolation gates pass.
 
 ![Planned layered organization, identity, authorization, and data-access boundaries](docs/assets/security-architecture.svg)
 

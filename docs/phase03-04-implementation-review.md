@@ -191,7 +191,7 @@ git diff --cached --check
 git diff --cached
 git commit -m "test(identity): cover organization action assessment boundaries"
 
-git add -- AGENTS.md docs/adr/0008-organization-saas-model.md docs/adr/0009-account-provisioning-admission.md docs/adr/0010-organization-provisioning-receipts.md docs/adr/0011-constrained-provisioning-lock.md docs/api-contracts.md docs/database-design.md docs/development-environment.md docs/development-status.md docs/operations.md docs/phase03-03-acceptance-review.md docs/phase03-03-activation-preparation-review.md docs/phase03-03-final-verification-attempt.md docs/phase03-03-lifecycle-plan.md docs/phase03-03-organization-provisioning-review.md docs/phase03-04-authorization-matrix.md docs/phase03-04-implementation-review.md docs/phase03-04-organization-action-policy-plan.md docs/phase03-05-workspace-authorization-plan.md docs/phase03-baseline-audit-2026-12-27.md docs/phase03-03-commit-plan.md docs/postgres-host-port-migration.md docs/roadmap.md docs/security-model.md docs/system-architecture.md docs/testing-strategy.md
+git add -- AGENTS.md docs/adr/0008-organization-saas-model.md docs/adr/0009-account-provisioning-admission.md docs/adr/0010-organization-provisioning-receipts.md docs/adr/0011-constrained-provisioning-lock.md docs/api-contracts.md docs/database-design.md docs/development-environment.md docs/development-status.md docs/operations.md docs/phase03-03-acceptance-review.md docs/phase03-03-activation-preparation-review.md docs/phase03-03-final-verification-attempt.md docs/phase03-03-lifecycle-plan.md docs/phase03-03-organization-provisioning-review.md docs/phase03-04-authorization-matrix.md docs/phase03-04-implementation-review.md docs/phase03-04-organization-action-policy-plan.md docs/security-model.md docs/phase03-baseline-audit-2026-12-27.md docs/phase03-03-commit-plan.md docs/postgres-host-port-migration.md docs/roadmap.md docs/system-architecture.md docs/testing-strategy.md
 git diff --cached --check
 git diff --cached
 git commit -m "docs(auth): record phase 03.04 scoped acceptance and gates"
@@ -203,10 +203,9 @@ git status --porcelain=v1
 git diff HEAD --check
 ```
 
-## Next owner-led review
+## Historical next-step checkpoint
 
-**LEARN FIRST — DO IT YOURSELF — INTERVIEW READY.** Explain why authentication,
-organization membership and workspace grants are distinct; why an ALLOW snapshot
-cannot authorize a later write; and how revocation races should be handled by a
-future writer. Review the [03.05 proposal](phase03-05-workspace-authorization-plan.md)
-and supply the workspace action/role/resource matrix before implementation approval.
+**Superseded 2026-12-30:** the owner-approved workspace action policy and
+fail-closed evidence requirements are maintained in the [security
+model](security-model.md). Assessment-only implementation/testing is authorized
+but has not started; actual database grant execution remains separately gated.
