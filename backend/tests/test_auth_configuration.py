@@ -1,12 +1,14 @@
 """OIDC configuration must be complete and transport-safe."""
 
+from typing import Any
+
 import pytest
 from pydantic import ValidationError
 
 from pipesentinel.platform.config import Settings
 
 
-def settings(**values: object) -> Settings:
+def settings(**values: Any) -> Settings:
     return Settings(
         _env_file=None,
         database_url="postgresql+psycopg://dummy:dummy@127.0.0.1:1/unit",
@@ -69,6 +71,7 @@ def test_oidc_issuer_rejects_credentials_and_query() -> None:
         {"oidc_jwks_cache_seconds": 4},
         {"oidc_jwks_cache_seconds": 86401},
         {"oidc_http_timeout_seconds": 0},
+        {"oidc_jwks_refresh_cooldown_seconds": 0},
         {"oidc_jwks_refresh_cooldown_seconds": -1},
     ],
 )
